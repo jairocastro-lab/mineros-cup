@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copa de Verano Mineros Cup</title>
+<meta name="claude:search" content="Sitio público de un torneo de verano de escuelas de fútbol infantil y juvenil. Muestra una cuenta regresiva, el contacto, el fixture por día y categoría, resultados con tablas de posiciones, avisos, categorías, bases descargables y la sede. Diseño negro y oro con el escudo del torneo sobre un estadio de noche.">
+<meta name="description" content="Copa de Verano Mineros Cup: torneo de escuelas de fútbol, 14, 15 y 16 de enero de 2027 en el Estadio Federico Schwager. Fixture, resultados, avisos y bases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: afiche oficial del torneo, sobrio y potente, legible para familias
+   IDEA la identidad gráfica Mineros Cup (escudo minero, negro carbón y oro) llevada a la web
+   PICTURE el escudo del torneo sobre el estadio de noche con los focos encendidos
+   COLOUR negro carbón dominante, oro #F5B82E de acento, blanco; verde cancha solo en la escena
+   TYPE Anton para titulares y cifras, Inter para texto (igual que los logos y afiches)
+   LAYOUT laptop: banda negra con título y cuenta a la izquierda, escena con escudo a la derecha; teléfono: escena, título, cuenta */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--ink:light-dark(#141414,#f2f0eb);--soft:light-dark(#555555,#b5b5b5);--or:#F5B82E;--ord:light-dark(#8a6200,#F5B82E);--pitch:light-dark(#2f8f3a,#3fae4b);--sky:light-dark(#f4f1ea,#1b1916);--line:light-dark(#e2ded5,#34302a);--card:light-dark(#faf8f3,#1a1815)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+h3{font-size:20px}
+a{color:var(--ord)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#0f0f0f;color:#fff;border-bottom:3px solid var(--or)}
+nav .wrap{display:flex;align-items:center;gap:6px;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav .logo{font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:1px;color:#fff;margin-right:auto;padding:10px 12px 10px 0;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none}nav .logo svg{width:28px;height:32px;flex:none}nav .logo span{color:var(--or)}
+nav a{color:inherit;text-decoration:none;padding:14px 10px;white-space:nowrap;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--or)}
+.hero{background:#111;color:#fff;padding:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+.hero .txt{padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(28px,4vw,48px)}
+.hero h1{font-size:clamp(52px,6.5vw,88px);color:#fff;line-height:.95;letter-spacing:.01em}.hero h1 small{display:block;font:800 clamp(14px,1.6vw,18px)/1.4 Inter,sans-serif;letter-spacing:.3em;color:var(--or);margin-bottom:10px}.hero h1 .g{color:var(--or)}.hero .where{color:#d6d6d6}
+.hero .when{font-size:clamp(18px,2vw,22px);font-weight:700;margin:16px 0 4px}
+.hero .where{margin:0 0 24px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:440px}
+.count div{background:var(--or);color:#141414;border-radius:10px;padding:10px 6px 8px;text-align:center}
+.count b{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;opacity:.85}
+.live{font-family:Anton,Impact,sans-serif;font-size:26px}
+.scene{position:relative;min-height:380px}.scene .crest{position:absolute;inset:auto;left:50%;top:44%;transform:translate(-50%,-50%);width:min(46%,270px);height:auto;aspect-ratio:400/460;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.facts{background:#141414;color:#f2f0eb;border-top:1px solid #2a2a2a}
+.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px}
+.facts b{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(26px,3vw,36px);color:var(--or);line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chips button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.match{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.match .h{font-family:Anton,Impact,sans-serif;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.match .t{font-weight:700;font-size:17px}
+.match .t em{font-style:normal;color:var(--soft);font-weight:400;padding:0 6px}
+.match .m{grid-column:2/4;font-size:14px;color:var(--soft)}
+.score{font-family:Anton,Impact,sans-serif;font-size:22px;white-space:nowrap;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 10px}
+.tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--sky);color:var(--ord);white-space:nowrap}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:24px;max-width:720px}
+.empty p{margin:0 0 12px}
+.btn{font:800 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--or);color:#141414;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.demo{display:inline-block;margin:0 0 12px;font-weight:700;color:#1d1a17;background:#ffd84d;border-radius:6px;padding:4px 10px;font-size:14px}
+.alt{background:var(--sky)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl h3{margin:0 0 8px}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.news article{background:var(--bg);border-radius:14px;padding:20px;border:1px solid var(--line)}
+.news time{font-size:14px;color:var(--ord);font-weight:700}
+.news h3{margin:6px 0 8px}
+.news p{margin:0}
+.docs{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:720px}
+.docs a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;min-height:44px}
+.docs a span{color:var(--ord);white-space:nowrap}
+.sede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.sede p{margin:0 0 12px}
+footer{background:#0f0f0f;color:#d6d6d6;font-size:14px;border-top:3px solid var(--or)}.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.contact a{display:block;padding:18px 20px;border-radius:14px;background:#141414;color:#fff;text-decoration:none;min-height:44px}.contact a b{display:block;font:800 13px Inter,sans-serif;letter-spacing:.08em;color:var(--or);margin-bottom:4px}.contact a span{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{min-height:260px;order:-1}.sede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}.match{grid-template-columns:4.2em minmax(0,1fr) auto}.match .h{font-size:20px}.scene{min-height:200px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#sun{animation:none!important}}
+@keyframes rise{from{transform:translateY(18px)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<nav aria-label="Secciones"><div class="wrap">
+  <a class="logo" href="#inicio"><svg aria-hidden="true" viewBox="0 0 400 460"><path d="M200 12 L382 62 L382 232 C382 350 292 420 200 450 C108 420 18 350 18 232 L18 62 Z" fill="#141414" stroke="#F5B82E" stroke-width="8"/><path d="M200 34 L362 78 L362 232 C362 336 282 398 200 426 C118 398 38 336 38 232 L38 78 Z" fill="none" stroke="#3A3A3A" stroke-width="2"/><g stroke="#F5B82E" stroke-width="5" stroke-linecap="round"><line x1="200" y1="88" x2="200" y2="62"/><line x1="170" y1="96" x2="156" y2="74"/><line x1="230" y1="96" x2="244" y2="74"/><line x1="146" y1="114" x2="124" y2="100"/><line x1="254" y1="114" x2="276" y2="100"/></g><path d="M118 196 A82 82 0 0 1 282 196 Z" fill="#F5B82E"/><rect x="96" y="194" width="208" height="16" rx="8" fill="#F5B82E"/><circle cx="200" cy="150" r="20" fill="#FFFFFF" stroke="#141414" stroke-width="5"/><text x="200" y="292" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#FFFFFF" letter-spacing="2">MINEROS</text><text x="200" y="350" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="52" fill="#F5B82E" letter-spacing="14">CUP</text><text x="200" y="390" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="16" fill="#B5B5B5" letter-spacing="4">LOTA · CORONEL</text></svg>Mineros <span>Cup</span></a>
+  <a href="#fixture">Fixture</a><a href="#resultados">Resultados</a><a href="#avisos">Avisos</a><a href="#categorias">Categorías</a><a href="#bases">Bases</a><a href="#sede">Sede</a><a href="#contacto">Contacto</a>
+</div></nav>
+
+<header class="hero" id="inicio"><div class="wrap">
+  <div class="txt">
+    <h1><small>Copa de Verano 2027</small>Mineros <span class="g">Cup</span></h1>
+    <p class="when" id="when">14, 15 y 16 de enero de 2027</p>
+    <p class="where" id="where">Estadio Federico Schwager · Torneo de escuelas de fútbol</p>
+    <div id="count" class="count" aria-live="off">
+      <div><b id="cd-d">–</b><span>días</span></div>
+      <div><b id="cd-h">–</b><span>horas</span></div>
+      <div><b id="cd-m">–</b><span>minutos</span></div>
+      <div><b id="cd-s">–</b><span>segundos</span></div>
+    </div>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0d"/><stop offset="1" stop-color="#2a2416"/></linearGradient>
+        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a3b"/><stop offset="1" stop-color="#17561f"/></linearGradient>
+        <g id="lamp"><rect x="-3" y="0" width="6" height="150" fill="#3b332c"/><rect x="-26" y="-22" width="52" height="26" rx="3" fill="#2a241f"/><g fill="#ffe9a8"><circle cx="-15" cy="-13" r="5"/><circle cx="0" cy="-13" r="5"/><circle cx="15" cy="-13" r="5"/><circle cx="-15" cy="-3" r="4"/><circle cx="0" cy="-3" r="4"/><circle cx="15" cy="-3" r="4"/></g></g>
+      </defs>
+      <rect width="640" height="400" fill="url(#sk)"/>
+      <g id="sun" style="animation:rise 1.6s ease-out both"><path d="M90 60 L-40 280 H220Z" fill="#F5B82E" opacity=".10"/><path d="M560 50 L430 280 H690Z" fill="#F5B82E" opacity=".10"/></g>
+      <path d="M0 210 Q120 170 240 200 T480 190 T640 205 V260 H0Z" fill="#1d1a14"/>
+      <use href="#lamp" x="90" y="70"/><use href="#lamp" x="560" y="60"/>
+      <path d="M0 230 H640 V275 H0Z" fill="#2a241f"/>
+      <g fill="#F5B82E" opacity=".9"><rect x="0" y="236" width="640" height="6"/></g>
+      <g id="crowd" fill="#3a3326"></g>
+      <path d="M-40 275 H680 L760 400 H-120Z" fill="url(#gr)"/>
+      <g fill="none" stroke="#e8f5e6" stroke-width="3" opacity=".9">
+        <path d="M-20 290 H660 L740 400 M-100 400 L-20 290"/>
+        <path d="M320 290 V400"/>
+        <ellipse cx="320" cy="345" rx="90" ry="26"/>
+        <path d="M180 290 L150 330 H490 L460 290"/>
+      </g>
+      <g><rect x="282" y="262" width="76" height="30" fill="none" stroke="#fff" stroke-width="4"/><path d="M282 262 L290 270 H350 L358 262" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>
+      <g transform="translate(250 372)"><ellipse cx="4" cy="12" rx="16" ry="4" fill="#1b5e24" opacity=".6"/><circle r="13" fill="#fff"/><path d="M0-6 L6-2 4 5 -4 5 -6-2Z" fill="#1d1a17"/></g>
+    </svg>
+    <svg class="crest" viewBox="0 0 400 460" role="img" aria-label="Escudo Mineros Cup"><path d="M200 12 L382 62 L382 232 C382 350 292 420 200 450 C108 420 18 350 18 232 L18 62 Z" fill="#141414" stroke="#F5B82E" stroke-width="8"/><path d="M200 34 L362 78 L362 232 C362 336 282 398 200 426 C118 398 38 336 38 232 L38 78 Z" fill="none" stroke="#3A3A3A" stroke-width="2"/><g stroke="#F5B82E" stroke-width="5" stroke-linecap="round"><line x1="200" y1="88" x2="200" y2="62"/><line x1="170" y1="96" x2="156" y2="74"/><line x1="230" y1="96" x2="244" y2="74"/><line x1="146" y1="114" x2="124" y2="100"/><line x1="254" y1="114" x2="276" y2="100"/></g><path d="M118 196 A82 82 0 0 1 282 196 Z" fill="#F5B82E"/><rect x="96" y="194" width="208" height="16" rx="8" fill="#F5B82E"/><circle cx="200" cy="150" r="20" fill="#FFFFFF" stroke="#141414" stroke-width="5"/><text x="200" y="292" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#FFFFFF" letter-spacing="2">MINEROS</text><text x="200" y="350" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="52" fill="#F5B82E" letter-spacing="14">CUP</text><text x="200" y="390" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="16" fill="#B5B5B5" letter-spacing="4">LOTA · CORONEL</text></svg>
+  </div>
+</div></header>
+
+<section class="band facts"><div class="wrap" id="facts"></div></section>
+
+<section class="band" id="fixture"><div class="wrap">
+  <h2>Fixture</h2>
+  <div class="chips" id="days" role="group" aria-label="Día"></div>
+  <div class="chips" id="cats" role="group" aria-label="Categoría"></div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band alt" id="resultados"><div class="wrap">
+  <h2>Resultados y tablas</h2>
+  <div id="tables"></div>
+</div></section>
+
+<section class="band" id="avisos"><div class="wrap">
+  <h2>Avisos</h2>
+  <div class="news" id="news"></div>
+</div></section>
+
+<section class="band alt" id="categorias"><div class="wrap">
+  <h2>Categorías</h2>
+  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>Categoría</th><th>Nacidos en</th><th>Modalidad</th><th>Cancha</th><th>Tiempo</th><th>Balón</th><th>Horario</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="bases"><div class="wrap">
+  <h2>Bases y documentos</h2>
+  <div id="docs"></div>
+</div></section>
+
+<section class="band alt" id="sede"><div class="wrap sede">
+  <div>
+    <h2>Sede</h2>
+    <p><strong id="s-name">Estadio Federico Schwager</strong><br><span id="s-city">Coronel, Región del Biobío</span></p>
+    <p>Todas las categorías juegan en el mismo estadio. Las categorías menores usan la cancha dividida en cuartos o mitades.</p>
+    <p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Estadio+Federico+Schwager+Coronel">Cómo llegar en Google Maps</a></p>
+  </div>
+  <div class="empty" style="border-style:solid"><h3 style="margin-bottom:8px">Organiza</h3><p id="org">Club Deportes Lota Schwager</p><p style="margin:0;color:var(--soft)" id="upd"></p></div>
+</div></section>
+
+<section class="band" id="contacto" hidden><div class="wrap">
+  <h2>Contacto</h2>
+  <div class="contact" id="contact"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Copa de Verano Mineros Cup · Enero 2027</span>
+  <span>Organiza Club Deportes Lota Schwager</span>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pd=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const dayLong=s=>{const d=pd(s);return DN[d.getDay()]+' '+d.getDate()+' de '+MN[d.getMonth()]};
+const dayShort=s=>{const d=pd(s);return DN[d.getDay()].slice(0,3).replace('mié','mié')+' '+d.getDate()};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let D=null,demo=false,selDay='todos',selCat='todas';
+
+/* crowd in the stands */
+{let s=7,g='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let x=4;x<640;x+=11){const y=248+r()*14;g+=`<circle cx="${x}" cy="${y}" r="${4+r()*2}"/>`}$('#crowd').innerHTML=g}
+
+function sample(){
+  const esc12=['Escuela Azul','Escuela Roja','Escuela Verde','Escuela Amarilla','Escuela Blanca','Escuela Celeste'];
+  const p=[];const cs=['s9','s11','s13'];const hs={s9:['09:00','09:15','11:00'],s11:['11:15','13:00','13:15'],s13:['15:00','15:45','16:30']};
+  let id=1;
+  D.torneo.dias.forEach((dia,di)=>cs.forEach(c=>hs[c].forEach((h,i)=>{const a=esc12[(i+di)%6],b=esc12[(i+di+3)%6];const done=di===0;p.push({id:id++,cat:c,fecha:dia,hora:h,cancha:c==='s13'?(i%2?'Mitad B':'Mitad A'):'Cuarto '+(i+1),local:a,visita:b,gl:done?(id*7)%4:null,gv:done?(id*3)%3:null})})));
+  return p;
+}
+
+function partidos(){return demo?sample():(D.partidos||[])}
+
+function chips(){
+  const days=[['todos','Todos los días'],...D.torneo.dias.map(d=>[d,cap(dayShort(d))])];
+  $('#days').innerHTML=days.map(([v,l])=>`<button data-d="${esc(v)}" aria-pressed="${v===selDay}">${esc(l)}</button>`).join('');
+  const cats=[['todas','Todas'],...D.categorias.map(c=>[c.id,c.nombre])];
+  $('#cats').innerHTML=cats.map(([v,l])=>`<button data-c="${esc(v)}" aria-pressed="${v===selCat}">${esc(l)}</button>`).join('');
+}
+
+function fixture(){
+  chips();
+  const ps=partidos();
+  const cn=Object.fromEntries(D.categorias.map(c=>[c.id,c.nombre]));
+  if(!ps.length){
+    $('#list').innerHTML=`<div class="empty"><p><strong>El fixture se publica cuando cierren las inscripciones.</strong></p><p>Aquí aparecerán los partidos de cada categoría con día, hora y cancha.</p><button class="btn" id="seeDemo">Ver cómo se verá</button></div>`;
+    return;
+  }
+  const f=ps.filter(p=>(selDay==='todos'||p.fecha===selDay)&&(selCat==='todas'||p.cat===selCat)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  let h=demo?'<span class="demo">Ejemplo con equipos inventados, no es el fixture real</span>':'';
+  let last='';
+  if(!f.length)h+='<p>No hay partidos para este filtro.</p>';
+  f.forEach(p=>{
+    if(p.fecha!==last){last=p.fecha;h+=`<h3 style="margin:22px 0 4px">${esc(cap(dayLong(p.fecha)))}</h3>`}
+    const played=p.gl!=null&&p.gv!=null&&p.gl!==''&&p.gv!=='';
+    h+=`<div class="match"><span class="h">${esc(p.hora)}</span><span class="t">${esc(p.local)}<em>vs</em>${esc(p.visita)}</span>${played?`<span class="score">${esc(p.gl)} – ${esc(p.gv)}</span>`:`<span class="tag">${esc(cn[p.cat]||p.cat)}</span>`}<span class="m">${esc(cn[p.cat]||p.cat)} · ${esc(p.cancha||'Cancha por definir')}${played?' · Final':''}</span></div>`;
+  });
+  if(demo)h+=`<p style="margin-top:16px"><button class="btn" id="hideDemo">Ocultar ejemplo</button></p>`;
+  $('#list').innerHTML=h;
+}
+
+function tablas(){
+  const ps=partidos().filter(p=>p.gl!=null&&p.gv!=null&&p.gl!==''&&p.gv!=='');
+  if(!ps.length){$('#tables').innerHTML=`<div class="empty"><p><strong>Todavía no se juegan partidos.</strong></p><p>Las tablas de posiciones se arman solas con cada resultado: 3 puntos por triunfo y 1 por empate.</p></div>`;return}
+  let h=demo?'<span class="demo">Ejemplo con resultados inventados</span>':'';
+  h+='<div class="grid2">';
+  D.categorias.forEach(c=>{
+    const t={};const add=n=>t[n]??={n,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0};
+    ps.filter(p=>p.cat===c.id).forEach(p=>{const a=add(p.local),b=add(p.visita),x=+p.gl,y=+p.gv;a.pj++;b.pj++;a.gf+=x;a.gc+=y;b.gf+=y;b.gc+=x;if(x>y){a.g++;b.p++;a.pts+=3}else if(x<y){b.g++;a.p++;b.pts+=3}else{a.e++;b.e++;a.pts++;b.pts++}});
+    const rows=Object.values(t).sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||a.n.localeCompare(b.n));
+    if(!rows.length)return;
+    h+=`<div class="tbl"><h3>${esc(c.nombre)}</h3><div class="scroll"><table><thead><tr><th>Equipo</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">DG</th><th class="n">Pts</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="n">${r.pj}</td><td class="n">${r.g}</td><td class="n">${r.e}</td><td class="n">${r.p}</td><td class="n">${r.gf-r.gc>0?'+':''}${r.gf-r.gc}</td><td class="n"><strong>${r.pts}</strong></td></tr>`).join('')}</tbody></table></div></div>`;
+  });
+  $('#tables').innerHTML=h+'</div>';
+}
+
+function rest(){
+  const T=D.torneo;
+  const ds=T.dias.map(pd);
+  $('#when').textContent=`${ds.map(d=>d.getDate()).join(', ').replace(/, (\d+)$/,' y $1')} de ${MN[ds[0].getMonth()]} de ${ds[0].getFullYear()}`;
+  $('#where').textContent=`${T.sede}, ${T.ciudad.split(',')[0]} · Torneo de escuelas de fútbol`;
+  $('#s-name').textContent=T.sede;$('#s-city').textContent=T.ciudad;$('#org').textContent=T.organiza;
+  const u=pd(D.actualizado);$('#upd').textContent=`Información actualizada el ${u.getDate()} de ${MN[u.getMonth()]} de ${u.getFullYear()}.`;
+  $('#facts').innerHTML=[[T.escuelas,'escuelas'],[D.categorias.length,'categorías, de '+D.categorias[0].nombre+' a '+D.categorias[D.categorias.length-1].nombre],[T.dias.length,'días de fútbol'],[(D.partidos||[]).length||'Por definir',(D.partidos||[]).length?'partidos':'cantidad de partidos']].map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('');
+  $('#ctable tbody').innerHTML=D.categorias.map(c=>`<tr><td data-l="Categoría"><strong>${esc(c.nombre)}</strong></td><td data-l="Nacidos en">${esc(c.nacidos)}</td><td data-l="Modalidad">${esc(c.sistema)}</td><td data-l="Cancha">${esc(c.cancha)}</td><td data-l="Tiempo">${esc(c.tiempo)}</td><td data-l="Balón">${esc(c.balon)}</td><td data-l="Horario">${esc(c.horario)}</td></tr>`).join('');
+  const av=[...(D.avisos||[])].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  $('#news').innerHTML=av.length?av.map(a=>{const d=pd(a.fecha);return`<article><time datetime="${esc(a.fecha)}">${d.getDate()} de ${MN[d.getMonth()]}</time><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p></article>`}).join(''):'<p>Sin avisos por ahora.</p>';
+  const C=D.contacto||{};const cl=[];
+  if(C.whatsapp){const n=String(C.whatsapp).replace(/[^0-9]/g,'');cl.push(['WhatsApp','https://wa.me/'+n,C.whatsapp])}
+  if(C.instagram){const u=String(C.instagram).replace(/^@/,'');cl.push(['Instagram','https://instagram.com/'+encodeURIComponent(u),'@'+u])}
+  if(C.correo)cl.push(['Correo','mailto:'+C.correo,C.correo]);
+  if(cl.length){$('#contacto').hidden=false;$('#contact').innerHTML=cl.map(([t,u,v])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(v)}</span></a>`).join('')}
+  const b=D.bases||[];
+  $('#docs').innerHTML=b.length?`<ul class="docs">${b.map(x=>`<li><a href="${esc(x.archivo)}" target="_blank" rel="noopener">${esc(x.titulo)}<span>Descargar ${esc(x.tipo||'PDF')}</span></a></li>`).join('')}</ul>`:`<div class="empty"><p><strong>Las bases oficiales se publican pronto.</strong></p><p>Aquí podrás descargar el reglamento, la ficha de inscripción y la autorización de padres.</p></div>`;
+}
+
+function tick(){
+  const t=new Date(D.torneo.inicio)-Date.now();
+  if(t<=0){const end=new Date(D.torneo.dias[D.torneo.dias.length-1]+'T23:59:00-03:00');$('#count').outerHTML=`<p class="live" id="count">${Date.now()<end?'¡El torneo se está jugando!':'¡Gracias por participar!'}</p>`;return false}
+  const s=Math.floor(t/1000);
+  $('#cd-d').textContent=Math.floor(s/86400);$('#cd-h').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');$('#cd-m').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');$('#cd-s').textContent=String(s%60).padStart(2,'0');
+  return true;
+}
+
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-d]'),c=e.target.closest('[data-c]');
+  if(d){selDay=d.dataset.d;fixture()}
+  if(c){selCat=c.dataset.c;fixture()}
+  if(e.target.id==='seeDemo'){demo=true;fixture();tablas()}
+  if(e.target.id==='hideDemo'){demo=false;fixture();tablas()}
+});
+
+fetch('datos.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  D=j;rest();fixture();tablas();
+  if(tick()){const iv=setInterval(()=>{if(!tick())clearInterval(iv)},1000)}
+}).catch(()=>{$('#list').innerHTML='<div class="empty"><p>No se pudo cargar la información del torneo. Recarga la página en unos minutos.</p></div>'});
+}
+</script>
+</body>
+</html>

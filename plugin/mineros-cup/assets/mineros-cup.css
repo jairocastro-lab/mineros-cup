@@ -68,3 +68,17 @@
 @media(max-width:900px){.mcup .mc-hero .mc-wrap,.mcup .mc-sede{grid-template-columns:minmax(0,1fr)}.mcup .mc-scene{min-height:260px;order:-1}}
 @media(max-width:600px){.mcup table{font-size:13px}.mcup th,.mcup td{padding:6px 4px}.mcup .mc-stack thead{display:none}.mcup .mc-stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--mc-line)}.mcup .mc-stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.mcup .mc-stack td::before{content:attr(data-l);color:var(--mc-soft)}.mcup .mc-match{grid-template-columns:4.2em minmax(0,1fr) auto}.mcup .mc-h{font-size:20px}.mcup .mc-scene{min-height:200px}}
 @media(prefers-reduced-motion:reduce){.mcup .mc-beams{animation:none}}
+/* formularios de registro e ingreso */
+.mcup.mcup-form,.mcup.mcup-app{padding:clamp(20px,3vw,36px);border-radius:16px;max-width:760px}
+.mcup.mcup-app{max-width:none;padding:0;background:transparent}
+.mcup-form label{display:block;font-weight:600;margin:0 0 6px}
+.mcup-form input[type=text],.mcup-form input[type=email],.mcup-form input[type=tel],.mcup-form input[type=password],.mcup-form input:not([type]),.mcup-form select,.mcup-form textarea{display:block;width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 12px;border:1.5px solid #cfc9bd;border-radius:10px;background:#fff;color:#141414;min-height:44px}
+.mcup-form input:focus,.mcup-form select:focus,.mcup-form textarea:focus{outline:3px solid var(--mc-or);outline-offset:1px;border-color:#141414}
+.mcup-form .mc-check label{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.mcup-form .mc-check input{margin-top:4px;width:18px;height:18px;flex:none}
+.mcup-form .mc-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.mcup-form .mc-ok{background:#fff6dc;border-left:4px solid var(--mc-or);padding:12px 14px;border-radius:8px}
+.mcup-form .mc-err{background:#fde8e6;border-left:4px solid #c0392b;padding:12px 14px;border-radius:8px;color:#7a1e14}
+.mcup-form #wp-submit,.mcup-form button[type=submit]{font:800 15px Inter,sans-serif;min-height:44px;padding:10px 22px;border-radius:10px;border:0;background:var(--mc-or);color:#141414;cursor:pointer}
+.mcup-form .login-remember label{display:flex;gap:8px;align-items:center;font-weight:400}
+.mcup .mc-applink{margin:0 0 8px;text-align:right;font-size:14px}

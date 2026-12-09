@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Mineros Cup
- * Description: Muestra la Copa de Verano Mineros Cup (cuenta regresiva, fixture, resultados, tablas, avisos, categorías, bases, sede y contacto) con el shortcode [mineros_cup]. Los datos se leen de datos.json en GitHub y se actualizan solos.
- * Version: 1.0.0
+ * Description: Copa de Verano Mineros Cup: sitio público ([mineros_cup]), registro con aprobación ([mineros_cup_registro]) e intranet del torneo con permisos por rol ([mineros_cup_intranet]).
+ * Version: 2.0.1
  * Author: Club Deportes Lota Schwager
  * Text Domain: mineros-cup
  * Requires at least: 5.8
@@ -13,17 +13,133 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '1.0.0' );
+define( 'MCUP_VERSION', '2.0.1' );
 define( 'MCUP_URL', plugin_dir_url( __FILE__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
 define( 'MCUP_SECTIONS', 'cabecera,cifras,fixture,resultados,avisos,categorias,bases,sede,contacto' );
+
+require_once MCUP_DIR . 'includes/acceso.php';
+require_once MCUP_DIR . 'includes/datos.php';
+require_once MCUP_DIR . 'includes/app.php';
+
+function mcup_activate() {
+	mcup_install_roles();
+	mcup_install_db();
+	update_option( 'mcup_db_version', MCUP_VERSION );
+}
+register_activation_hook( __FILE__, 'mcup_activate' );
+
+function mcup_maybe_upgrade() {
+	if ( get_option( 'mcup_db_version' ) !== MCUP_VERSION ) {
+		mcup_activate();
+	}
+}
+add_action( 'plugins_loaded', 'mcup_maybe_upgrade' );
+
+/** Datos públicos armados desde la intranet en WordPress (sin datos personales ni presupuesto). */
+function mcup_public_from_db() {
+	$cfg = mcup_get( 'config', 'torneo' );
+	if ( ! is_array( $cfg ) || empty( $cfg['dias'] ) ) {
+		return null;
+	}
+	$esc = array();
+	$activas = 0;
+	foreach ( mcup_all( 'escuelas' ) as $e ) {
+		$esc[ $e['id'] ] = $e['nombre'] ?? '';
+		if ( 'Retirada' !== ( $e['estado'] ?? '' ) ) {
+			$activas++;
+		}
+	}
+	$eq = array();
+	foreach ( mcup_all( 'equipos' ) as $q ) {
+		$eq[ $q['id'] ] = ! empty( $q['nombre'] ) ? $q['nombre'] : ( $esc[ $q['escuela'] ?? '' ] ?? 'Equipo' );
+	}
+	$cats = array();
+	foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
+		$min    = (int) ( $c['min'] ?? 0 );
+		$cats[] = array(
+			'id'      => $c['id'],
+			'nombre'  => $c['nombre'] ?? '',
+			'nacidos' => ! empty( $c['anoDesde'] ) ? $c['anoDesde'] . ' o después' : '',
+			'sistema' => $c['sistema'] ?? '',
+			'cancha'  => $c['cancha'] ?? '',
+			'tiempo'  => $min ? '2 × ' . $min . ' min' : '',
+			'balon'   => ! empty( $c['balon'] ) ? 'N° ' . $c['balon'] : '',
+			'horario' => str_replace( array( '-', ', ' ), array( ' a ', ' y ' ), (string) ( $c['ventanas'] ?? '' ) ),
+		);
+	}
+	$par = array();
+	foreach ( mcup_all( 'partidos' ) as $p ) {
+		if ( empty( $p['fecha'] ) || empty( $p['hora'] ) ) {
+			continue;
+		}
+		$fin   = in_array( $p['estado'] ?? '', array( 'Finalizado', 'W.O.' ), true );
+		$par[] = array(
+			'cat'    => $p['cat'] ?? '',
+			'fecha'  => $p['fecha'],
+			'hora'   => $p['hora'],
+			'cancha' => $p['cancha'] ?? '',
+			'local'  => $eq[ $p['local'] ?? '' ] ?? 'Por definir',
+			'visita' => $eq[ $p['visita'] ?? '' ] ?? 'Por definir',
+			'gl'     => $fin && isset( $p['gl'] ) && '' !== $p['gl'] ? (int) $p['gl'] : null,
+			'gv'     => $fin && isset( $p['gv'] ) && '' !== $p['gv'] ? (int) $p['gv'] : null,
+		);
+	}
+	$avisos = array();
+	foreach ( mcup_all( 'avisos' ) as $a ) {
+		$para = $a['para'] ?? 'Todos';
+		if ( in_array( $para, array( 'Staff', 'Árbitros y planilleros' ), true ) || empty( $a['titulo'] ) ) {
+			continue;
+		}
+		$avisos[] = array( 'fecha' => $a['fecha'] ?? current_time( 'Y-m-d' ), 'titulo' => $a['titulo'], 'texto' => $a['texto'] ?? '' );
+	}
+	$bases = array();
+	foreach ( mcup_all( 'documentos' ) as $d ) {
+		if ( 'Administradores' === ( $d['para'] ?? '' ) || ! in_array( $d['cat'] ?? '', array( 'Bases y reglamento', 'Formularios para escuelas', 'Programación y fixture' ), true ) ) {
+			continue;
+		}
+		$url = ! empty( $d['asset'] ) ? mcup_file_url( $d['asset'] ) : ( $d['url'] ?? '' );
+		if ( $url ) {
+			$ext     = strtoupper( pathinfo( (string) ( $d['archivo'] ?? '' ), PATHINFO_EXTENSION ) );
+			$bases[] = array( 'titulo' => $d['titulo'] ?? ( $d['archivo'] ?? 'Documento' ), 'archivo' => $url, 'tipo' => $ext ? $ext : 'enlace' );
+		}
+	}
+	return array(
+		'actualizado' => current_time( 'Y-m-d' ),
+		'torneo'      => array(
+			'nombre'   => $cfg['nombre'] ?? 'Copa de Verano Mineros Cup',
+			'inicio'   => $cfg['dias'][0] . 'T09:00:00-03:00',
+			'dias'     => array_values( $cfg['dias'] ),
+			'sede'     => $cfg['sede'] ?? '',
+			'ciudad'   => get_option( 'mcup_ciudad', 'Coronel, Región del Biobío' ),
+			'organiza' => 'Club Deportes Lota Schwager',
+			'escuelas' => $activas ? $activas : 12,
+		),
+		'categorias'  => $cats,
+		'partidos'    => $par,
+		'avisos'      => $avisos,
+		'bases'       => $bases,
+		'contacto'    => array(
+			'correo'    => get_option( 'mcup_c_correo', '' ),
+			'instagram' => get_option( 'mcup_c_instagram', '' ),
+			'whatsapp'  => get_option( 'mcup_c_whatsapp', '' ),
+		),
+	);
+}
 
 /** Lee los datos del torneo: GitHub (con caché) o, si falla, la copia incluida en el plugin. */
 function mcup_get_data() {
 	$cached = get_transient( 'mcup_datos' );
 	if ( is_array( $cached ) ) {
 		return $cached;
+	}
+	if ( 'wordpress' === get_option( 'mcup_fuente', 'wordpress' ) ) {
+		$own = mcup_public_from_db();
+		if ( $own ) {
+			set_transient( 'mcup_datos', $own, MINUTE_IN_SECONDS );
+			return $own;
+		}
 	}
 	$source = get_option( 'mcup_source', MCUP_DEFAULT_SOURCE );
 	$data   = null;
@@ -87,13 +203,20 @@ add_shortcode( 'mineros_cup', 'mcup_shortcode' );
 
 /* ---------- Ajustes en el administrador ---------- */
 function mcup_admin_menu() {
-	add_options_page( 'Mineros Cup', 'Mineros Cup', 'manage_options', 'mineros-cup', 'mcup_settings_page' );
+	add_submenu_page( 'mcup', 'Ajustes', 'Ajustes', 'manage_options', 'mineros-cup', 'mcup_settings_page' );
 }
-add_action( 'admin_menu', 'mcup_admin_menu' );
+add_action( 'admin_menu', 'mcup_admin_menu', 20 );
 
 function mcup_register_settings() {
 	register_setting( 'mcup', 'mcup_source', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => MCUP_DEFAULT_SOURCE ) );
 	register_setting( 'mcup', 'mcup_cache', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 5 ) );
+	register_setting( 'mcup', 'mcup_fuente', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'wordpress' ) );
+	register_setting( 'mcup', 'mcup_registro_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_intranet_page_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_ciudad', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => 'Coronel, Región del Biobío' ) );
+	foreach ( array( 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp' ) as $o ) {
+		register_setting( 'mcup', $o, array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
+	}
 }
 add_action( 'admin_init', 'mcup_register_settings' );
 
@@ -102,6 +225,9 @@ function mcup_flush_cache() {
 }
 add_action( 'update_option_mcup_source', 'mcup_flush_cache' );
 add_action( 'update_option_mcup_cache', 'mcup_flush_cache' );
+foreach ( array( 'mcup_fuente', 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp', 'mcup_ciudad' ) as $mcup_o ) {
+	add_action( 'update_option_' . $mcup_o, 'mcup_flush_cache' );
+}
 
 function mcup_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -115,12 +241,31 @@ function mcup_settings_page() {
 	?>
 	<div class="wrap">
 		<h1>Mineros Cup</h1>
-		<p>Pega <code>[mineros_cup]</code> en cualquier página (en Elementor, usa el widget <strong>Shortcode</strong>).</p>
+		<p>Shortcodes (en Elementor, usa el widget <strong>Shortcode</strong>):</p>
+		<ul style="list-style:disc;margin-left:20px">
+			<li><code>[mineros_cup]</code>: sitio público del torneo.</li>
+			<li><code>[mineros_cup_registro]</code>: formulario para pedir acceso.</li>
+			<li><code>[mineros_cup_intranet]</code>: entrada a la intranet (pide iniciar sesión).</li>
+		</ul>
 		<p>Partes sueltas: <code>[mineros_cup secciones="cabecera"]</code> (solo la cuenta regresiva), <code>[mineros_cup secciones="fixture,resultados"]</code>, <code>[mineros_cup secciones="avisos"]</code>. Secciones disponibles: <code><?php echo esc_html( MCUP_SECTIONS ); ?></code>.</p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'mcup' ); ?>
 			<table class="form-table" role="presentation">
-				<tr><th scope="row"><label for="mcup_source">Fuente de datos (datos.json)</label></th>
+				<tr><th scope="row"><label for="mcup_fuente">Datos del sitio público</label></th>
+				<td><select id="mcup_fuente" name="mcup_fuente"><option value="wordpress"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'wordpress' ); ?>>Intranet de este WordPress (recomendado)</option><option value="github"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'github' ); ?>>Archivo datos.json externo</option></select></td></tr>
+				<tr><th scope="row"><label for="mcup_registro_url">Página de registro</label></th>
+				<td><input type="url" class="large-text" id="mcup_registro_url" name="mcup_registro_url" placeholder="https://www.lotaschwager.cl/registro-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_registro_url', '' ) ); ?>"></td></tr>
+				<tr><th scope="row"><label for="mcup_intranet_page_url">Página de la intranet</label></th>
+				<td><input type="url" class="large-text" id="mcup_intranet_page_url" name="mcup_intranet_page_url" placeholder="https://www.lotaschwager.cl/intranet-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_intranet_page_url', '' ) ); ?>"><p class="description">Donde pusiste [mineros_cup_intranet]. Al iniciar sesión, las cuentas del torneo llegan aquí.</p></td></tr>
+				<tr><th scope="row"><label for="mcup_ciudad">Ciudad de la sede</label></th>
+				<td><input class="regular-text" id="mcup_ciudad" name="mcup_ciudad" value="<?php echo esc_attr( get_option( 'mcup_ciudad', 'Coronel, Región del Biobío' ) ); ?>"></td></tr>
+				<tr><th scope="row"><label for="mcup_c_whatsapp">WhatsApp público</label></th>
+				<td><input class="regular-text" id="mcup_c_whatsapp" name="mcup_c_whatsapp" placeholder="+56 9 …" value="<?php echo esc_attr( get_option( 'mcup_c_whatsapp', '' ) ); ?>"></td></tr>
+				<tr><th scope="row"><label for="mcup_c_instagram">Instagram público</label></th>
+				<td><input class="regular-text" id="mcup_c_instagram" name="mcup_c_instagram" placeholder="@usuario" value="<?php echo esc_attr( get_option( 'mcup_c_instagram', '' ) ); ?>"></td></tr>
+				<tr><th scope="row"><label for="mcup_c_correo">Correo público</label></th>
+				<td><input type="email" class="regular-text" id="mcup_c_correo" name="mcup_c_correo" value="<?php echo esc_attr( get_option( 'mcup_c_correo', '' ) ); ?>"></td></tr>
+				<tr><th scope="row"><label for="mcup_source">datos.json externo (opcional)</label></th>
 				<td><input type="url" class="large-text" id="mcup_source" name="mcup_source" value="<?php echo esc_attr( get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_cache">Revisar cambios cada (minutos)</label></th>
 				<td><input type="number" min="1" id="mcup_cache" name="mcup_cache" value="<?php echo esc_attr( get_option( 'mcup_cache', 5 ) ); ?>"></td></tr>
@@ -134,7 +279,7 @@ function mcup_settings_page() {
 }
 
 function mcup_action_links( $links ) {
-	array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=mineros-cup' ) ) . '">Ajustes</a>' );
+	array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=mineros-cup' ) ) . '">Ajustes</a>' );
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'mcup_action_links' );

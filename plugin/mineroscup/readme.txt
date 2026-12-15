@@ -1,5 +1,5 @@
 === Mineros Cup ===
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -8,13 +8,24 @@ Copa de Verano Mineros Cup dentro de WordPress: sitio público, registro con apr
 == Instalación ==
 1. Si instalaste antes "mineros-cup", desactívalo y bórralo (los datos se conservan).
 2. Plugins > Añadir nuevo > Subir plugin > mineroscup.zip > Instalar ahora > Activar.
-3. Al activarlo se crean solas tres páginas:
-   - /mineroscup/            sitio público ([mineros_cup])
-   - /mineroscup/registro/   pedir acceso ([mineros_cup_registro])
+3. Al activarlo se crean solas cuatro páginas, a pantalla completa:
+   - /mineroscup/              sitio público ([mineros_cup])
+   - /mineroscup/inscripcion/  inscripción de escuelas ([mineros_cup_inscripcion])
+   - /mineroscup/registro/     pedir acceso a la intranet ([mineros_cup_registro])
    - /intranetmineroscup/    entrar a la intranet ([mineros_cup_intranet])
    Si venías de la 2.1.0, la antigua /mineroscup/intranet/ redirige sola a /intranetmineroscup/.
    Si ya existían, no se tocan. Puedes editarlas con Elementor y mover los shortcodes donde quieras.
 4. En Mineros Cup > Ajustes completa el WhatsApp, Instagram y correo públicos.
+
+== Inscripción de escuelas ==
+El botón "Inscribe a tu escuela" lleva a /mineroscup/inscripcion/. En 7 pasos la escuela entrega: datos y contactos, categorías (un equipo por categoría), nómina de jugadores (con RUT y fecha de nacimiento; revisa la regla Sub N), hasta 3 adultos responsables por equipo con su certificado de inhabilidades, y documentos (autorizaciones, fichas médicas, fotos, pago). Puede pegar la nómina desde Excel y el borrador queda guardado en su equipo.
+Al enviar: se crea la escuela "Inscrita" con número de inscripción (MC-001…), sus equipos y jugadores, y la cuenta del encargado queda Pendiente en Mineros Cup > Accesos (ya asociada a su escuela). Llega un correo al encargado y otro a la organización.
+En la intranet: Escuelas y equipos > Ver ficha para revisar todo y "Confirmar inscripción"; botón "Adultos" de cada equipo para aprobar certificados.
+Abrir o cerrar inscripciones y el texto del plazo: Mineros Cup > Ajustes.
+
+== Pantalla completa ==
+Las páginas del torneo usan la plantilla "Mineros Cup – pantalla completa" (todo el ancho, barra del torneo arriba). Para volver al diseño del tema: Mineros Cup > Ajustes > Diseño. Aun dentro del tema, el bloque se estira al ancho de la ventana (usa [mineros_cup ancho="tema"] para evitarlo).
+La intranet se abre directa en /intranetmineroscup/ a pantalla completa (ya no dentro de un recuadro).
 
 == Registro y permisos ==
 - La persona llena el formulario de registro. Queda "Pendiente" y no puede entrar.
@@ -35,4 +46,5 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 - Borradores de Gmail: los correos se envían desde el correo del sitio (wp_mail). Conviene un plugin SMTP para que no caigan en spam.
 
 == Cambios ==
+2.3.0: inscripción en línea de escuelas (equipos, jugadores, adultos, documentos); plantilla de pantalla completa; intranet directa a todo el ancho con colores del torneo; ficha de inscripción y adultos responsables en la intranet; botones con propósito claro; corrige error al actualizar el plugin (las páginas se crean en 'init').
 2.2.0: la intranet se mueve a /intranetmineroscup/ y la dirección antigua redirige ahí.

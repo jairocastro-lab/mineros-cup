@@ -5,15 +5,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.2.0' );
+define( 'MCUP_VERSION', '2.3.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
-define( 'MCUP_SECTIONS', 'cabecera,cifras,fixture,resultados,avisos,categorias,bases,sede,contacto' );
+define( 'MCUP_SECTIONS', 'cabecera,cifras,inscripcion,fixture,resultados,avisos,categorias,bases,sede,contacto' );
 
 require_once MCUP_DIR . 'includes/acceso.php';
 require_once MCUP_DIR . 'includes/datos.php';
 require_once MCUP_DIR . 'includes/app.php';
+require_once MCUP_DIR . 'includes/inscripcion.php';
+require_once MCUP_DIR . 'includes/plantilla.php';
 
 function mcup_activate() {
 	mcup_install_roles();
@@ -35,7 +37,8 @@ function mcup_crear_paginas() {
 	}
 	update_option( 'mcup_page_id', $main->ID );
 	$hijas = array(
-		'registro' => array( 'Registro Mineros Cup', '[mineros_cup_registro]', 'mcup_registro_url' ),
+		'inscripcion' => array( 'Inscribe a tu escuela', '[mineros_cup_inscripcion]', 'mcup_insc_page_url', 'mcup_insc_page_id' ),
+		'registro'    => array( 'Acceso a la intranet', '[mineros_cup_registro]', 'mcup_registro_url', 'mcup_registro_page_id' ),
 	);
 	foreach ( $hijas as $slug => $def ) {
 		$p = get_page_by_path( 'mineroscup/' . $slug );
@@ -46,8 +49,12 @@ function mcup_crear_paginas() {
 		if ( $p && ! get_option( $def[2] ) ) {
 			update_option( $def[2], get_permalink( $p ) );
 		}
+		if ( $p ) {
+			update_option( $def[3], $p->ID );
+		}
 	}
 	mcup_crear_intranet();
+	mcup_tpl_aplicar();
 }
 
 /** La intranet vive en /intranetmineroscup/ (pedido del club). La antigua /mineroscup/intranet/ redirige ahí. */
@@ -89,7 +96,8 @@ function mcup_maybe_upgrade() {
 		mcup_activate();
 	}
 }
-add_action( 'plugins_loaded', 'mcup_maybe_upgrade' );
+/* En 'init' (no en plugins_loaded): crear páginas y enlaces necesita las reglas de enlaces permanentes ya cargadas. */
+add_action( 'init', 'mcup_maybe_upgrade', 20 );
 
 /** Datos públicos armados desde la intranet en WordPress (sin datos personales ni presupuesto). */
 function mcup_public_from_db() {
@@ -235,6 +243,7 @@ function mcup_shortcode( $atts ) {
 			'secciones' => MCUP_SECTIONS,
 			'categoria' => '',
 			'ejemplo'   => 'si',
+			'ancho'     => 'completo',
 		),
 		$atts,
 		'mineros_cup'
@@ -247,9 +256,13 @@ function mcup_shortcode( $atts ) {
 		'secciones' => array_values( $sections ),
 		'categoria' => sanitize_key( $atts['categoria'] ),
 		'ejemplo'   => 'no' !== $atts['ejemplo'],
+		'ancho'     => 'tema' === $atts['ancho'] ? 'tema' : 'completo',
 		'escudo'    => MCUP_URL . 'assets/escudo.svg',
 		'registro'  => get_option( 'mcup_registro_url', '' ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
+		'inscripcion' => mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '',
+		'cierre'    => (string) get_option( 'mcup_insc_cierre', '' ),
+		'plantilla' => function_exists( 'mcup_tpl_activa' ) && is_singular() && mcup_tpl_activa(),
 		'base'      => trailingslashit( dirname( (string) get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ) ),
 	);
 	$json = wp_json_encode( array( 'datos' => $data, 'config' => $config ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE );
@@ -269,6 +282,10 @@ function mcup_register_settings() {
 	register_setting( 'mcup', 'mcup_fuente', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'wordpress' ) );
 	register_setting( 'mcup', 'mcup_registro_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
 	register_setting( 'mcup', 'mcup_intranet_page_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_insc_page_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_insc_abiertas', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'si' ) );
+	register_setting( 'mcup', 'mcup_insc_cierre', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_diseno', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'completa' ) );
 	register_setting( 'mcup', 'mcup_ciudad', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => 'Coronel, Región del Biobío' ) );
 	foreach ( array( 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp' ) as $o ) {
 		register_setting( 'mcup', $o, array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
@@ -281,7 +298,7 @@ function mcup_flush_cache() {
 }
 add_action( 'update_option_mcup_source', 'mcup_flush_cache' );
 add_action( 'update_option_mcup_cache', 'mcup_flush_cache' );
-foreach ( array( 'mcup_fuente', 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp', 'mcup_ciudad' ) as $mcup_o ) {
+foreach ( array( 'mcup_insc_abiertas', 'mcup_insc_page_url', 'mcup_fuente', 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp', 'mcup_ciudad' ) as $mcup_o ) {
 	add_action( 'update_option_' . $mcup_o, 'mcup_flush_cache' );
 }
 
@@ -300,7 +317,8 @@ function mcup_settings_page() {
 		<p>Shortcodes (en Elementor, usa el widget <strong>Shortcode</strong>):</p>
 		<ul style="list-style:disc;margin-left:20px">
 			<li><code>[mineros_cup]</code>: sitio público del torneo.</li>
-			<li><code>[mineros_cup_registro]</code>: formulario para pedir acceso.</li>
+			<li><code>[mineros_cup_inscripcion]</code>: inscripción en línea de escuelas (equipos, jugadores, adultos y documentos).</li>
+			<li><code>[mineros_cup_registro]</code>: formulario para pedir acceso a la intranet (organización y staff).</li>
 			<li><code>[mineros_cup_intranet]</code>: entrada a la intranet (pide iniciar sesión).</li>
 		</ul>
 		<p>Partes sueltas: <code>[mineros_cup secciones="cabecera"]</code> (solo la cuenta regresiva), <code>[mineros_cup secciones="fixture,resultados"]</code>, <code>[mineros_cup secciones="avisos"]</code>. Secciones disponibles: <code><?php echo esc_html( MCUP_SECTIONS ); ?></code>.</p>
@@ -309,6 +327,13 @@ function mcup_settings_page() {
 			<table class="form-table" role="presentation">
 				<tr><th scope="row"><label for="mcup_fuente">Datos del sitio público</label></th>
 				<td><select id="mcup_fuente" name="mcup_fuente"><option value="wordpress"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'wordpress' ); ?>>Intranet de este WordPress (recomendado)</option><option value="github"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'github' ); ?>>Archivo datos.json externo</option></select></td></tr>
+				<tr><th scope="row"><label for="mcup_diseno">Diseño de las páginas del torneo</label></th>
+				<td><select id="mcup_diseno" name="mcup_diseno"><option value="completa"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'completa' ); ?>>Pantalla completa (recomendado)</option><option value="tema"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'tema' ); ?>>Dentro del diseño del tema</option></select><p class="description">Pantalla completa usa todo el ancho, con la barra del torneo arriba. También puedes elegir la plantilla “Mineros Cup – pantalla completa” en cualquier página (Atributos de página &gt; Plantilla).</p></td></tr>
+				<tr><th scope="row"><label for="mcup_insc_abiertas">Inscripciones de escuelas</label></th>
+				<td><select id="mcup_insc_abiertas" name="mcup_insc_abiertas"><option value="si"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'si' ); ?>>Abiertas</option><option value="no"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'no' ); ?>>Cerradas</option></select>
+				<p><label for="mcup_insc_cierre">Texto del plazo (opcional)</label><br><input class="regular-text" id="mcup_insc_cierre" name="mcup_insc_cierre" placeholder="Ej.: hasta el viernes 8 de enero" value="<?php echo esc_attr( get_option( 'mcup_insc_cierre', '' ) ); ?>"></p></td></tr>
+				<tr><th scope="row"><label for="mcup_insc_page_url">Página de inscripción</label></th>
+				<td><input type="url" class="large-text" id="mcup_insc_page_url" name="mcup_insc_page_url" value="<?php echo esc_attr( get_option( 'mcup_insc_page_url', '' ) ); ?>"><p class="description">Donde está [mineros_cup_inscripcion]. A ella lleva el botón “Inscribe a tu escuela”.</p></td></tr>
 				<tr><th scope="row"><label for="mcup_registro_url">Página de registro</label></th>
 				<td><input type="url" class="large-text" id="mcup_registro_url" name="mcup_registro_url" placeholder="https://www.lotaschwager.cl/registro-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_registro_url', '' ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_intranet_page_url">Página de la intranet</label></th>

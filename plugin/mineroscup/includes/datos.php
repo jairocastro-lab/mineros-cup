@@ -143,11 +143,16 @@ function mcup_leer( $rol, $col ) {
 	}
 	$docs = mcup_all( $col );
 	if ( in_array( $rol, array( 'admin', 'carga', 'inscripciones' ), true ) ) {
-		if ( 'documentos' === $col ) {
-			foreach ( $docs as &$d ) {
+		foreach ( $docs as &$d ) {
+			if ( 'documentos' === $col ) {
 				$d = mcup_doc_url( $d );
+			} elseif ( 'equipos' === $col ) {
+				$d = mcup_equipo_urls( $d );
+			} elseif ( 'escuelas' === $col ) {
+				$d = mcup_doc_reg_urls( $d );
 			}
 		}
+		unset( $d );
 		return $docs;
 	}
 	$mia     = 'escuela' === $rol ? mcup_mi_escuela() : '';
@@ -175,7 +180,7 @@ function mcup_leer( $rol, $col ) {
 				break;
 			case 'equipos':
 				if ( $mia && isset( $d['escuela'] ) && $d['escuela'] === $mia ) {
-					$out[] = $d;
+					$out[] = mcup_equipo_urls( $d );
 				} else {
 					$x = mcup_solo( $d, array( 'escuela', 'cat', 'nombre', 'grupo' ) );
 					if ( empty( $x['nombre'] ) && isset( $d['escuela'], $escNom[ $d['escuela'] ] ) ) {
@@ -233,7 +238,7 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			if ( $id !== $mia ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes editar tu escuela.', array( 'status' => 403 ) );
 			}
-			foreach ( array( 'estado', 'pagado', 'nota' ) as $k ) {
+			foreach ( array( 'estado', 'pagado', 'nota', 'folio', 'origen' ) as $k ) {
 				if ( $prev && array_key_exists( $k, $prev ) ) {
 					$data[ $k ] = $prev[ $k ];
 				} else {
@@ -267,6 +272,10 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes inscribir equipos de tu escuela.', array( 'status' => 403 ) );
 			}
 			$data['grupo'] = $prev['grupo'] ?? '';
+			$data         = mcup_proteger_adultos( $data, $prev );
+			if ( is_wp_error( $data ) ) {
+				return $data;
+			}
 			return $data;
 		}
 		if ( 'jugadores' === $col ) {
@@ -278,6 +287,37 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			}
 			return $data;
 		}
+	}
+	return $data;
+}
+
+/**
+ * Adultos responsables de un equipo: máximo MCUP_MAX_ADULTOS y la escuela no puede aprobar
+ * su propio certificado de inhabilidades (solo queda "Recibido" al subirlo).
+ */
+function mcup_proteger_adultos( $data, $prev ) {
+	$ad = isset( $data['adultos'] ) && is_array( $data['adultos'] ) ? array_values( $data['adultos'] ) : array();
+	if ( count( $ad ) > MCUP_MAX_ADULTOS ) {
+		return new WP_Error( 'mcup_forbidden', 'Máximo ' . MCUP_MAX_ADULTOS . ' adultos por equipo.', array( 'status' => 400 ) );
+	}
+	$antes = array();
+	foreach ( (array) ( $prev['adultos'] ?? array() ) as $a ) {
+		if ( ! empty( $a['rut'] ) ) {
+			$antes[ $a['rut'] ] = $a;
+		}
+	}
+	foreach ( $ad as $i => $a ) {
+		$old = isset( $a['rut'], $antes[ $a['rut'] ] ) ? ( $antes[ $a['rut'] ]['cert'] ?? array() ) : array();
+		$oe  = $old['estado'] ?? 'Falta';
+		$ne  = $a['cert']['estado'] ?? 'Falta';
+		if ( 'Aprobado' === $oe && ( $a['cert']['asset'] ?? '' ) === ( $old['asset'] ?? '' ) ) {
+			$ad[ $i ]['cert'] = $old;
+		} elseif ( in_array( $ne, array( 'Aprobado', 'Observado' ), true ) && $ne !== $oe ) {
+			$ad[ $i ]['cert']['estado'] = ! empty( $a['cert']['asset'] ) || ! empty( $a['cert']['url'] ) ? 'Recibido' : $oe;
+		}
+	}
+	if ( isset( $data['adultos'] ) ) {
+		$data['adultos'] = $ad;
 	}
 	return $data;
 }
@@ -330,7 +370,21 @@ function mcup_doc_url( $d ) {
 	return $d;
 }
 
+function mcup_equipo_urls( $q ) {
+	if ( isset( $q['adultos'] ) && is_array( $q['adultos'] ) ) {
+		foreach ( $q['adultos'] as $i => $a ) {
+			if ( ! empty( $a['cert']['asset'] ) ) {
+				$q['adultos'][ $i ]['cert']['url'] = mcup_file_url( $a['cert']['asset'] );
+			}
+		}
+	}
+	return $q;
+}
+
 function mcup_doc_reg_urls( $e ) {
+	if ( ! empty( $e['logo']['asset'] ) ) {
+		$e['logo']['url'] = mcup_file_url( $e['logo']['asset'] );
+	}
 	if ( isset( $e['reg'] ) && is_array( $e['reg'] ) ) {
 		foreach ( $e['reg'] as $k => $r ) {
 			if ( ! empty( $r['asset'] ) ) {
@@ -368,10 +422,23 @@ function mcup_puede_archivo( $fid ) {
 		}
 	}
 	if ( 'escuela' === $rol ) {
-		$e = mcup_get( 'escuelas', mcup_mi_escuela() );
+		$mia = mcup_mi_escuela();
+		$e   = mcup_get( 'escuelas', $mia );
 		foreach ( (array) ( $e['reg'] ?? array() ) as $r ) {
 			if ( ( $r['asset'] ?? '' ) === $fid ) {
 				return true;
+			}
+		}
+		if ( ( $e['logo']['asset'] ?? '' ) === $fid ) {
+			return true;
+		}
+		foreach ( mcup_all( 'equipos' ) as $q ) {
+			if ( ( $q['escuela'] ?? '' ) === $mia ) {
+				foreach ( (array) ( $q['adultos'] ?? array() ) as $a ) {
+					if ( ( $a['cert']['asset'] ?? '' ) === $fid ) {
+						return true;
+					}
+				}
 			}
 		}
 	}
@@ -471,6 +538,19 @@ function mcup_rest_put( WP_REST_Request $req ) {
 	}
 	if ( 'documentos' === $col ) {
 		unset( $data['url'] );
+	}
+	if ( 'equipos' === $col && isset( $data['adultos'] ) && is_array( $data['adultos'] ) ) {
+		if ( count( $data['adultos'] ) > MCUP_MAX_ADULTOS ) {
+			return new WP_Error( 'mcup_bad', 'Máximo ' . MCUP_MAX_ADULTOS . ' adultos por equipo.', array( 'status' => 400 ) );
+		}
+		foreach ( $data['adultos'] as $k => $a ) {
+			if ( ! empty( $a['cert']['asset'] ) ) {
+				unset( $data['adultos'][ $k ]['cert']['url'] );
+			}
+		}
+	}
+	if ( 'escuelas' === $col && ! empty( $data['logo']['asset'] ) ) {
+		unset( $data['logo']['url'] );
 	}
 	if ( 'escuelas' === $col && isset( $data['reg'] ) && is_array( $data['reg'] ) ) {
 		foreach ( $data['reg'] as $k => $r ) {

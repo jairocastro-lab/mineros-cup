@@ -1,5 +1,5 @@
 === Mineros Cup ===
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -11,7 +11,8 @@ Copa de Verano Mineros Cup dentro de WordPress: sitio público, registro con apr
 3. Al activarlo se crean solas tres páginas:
    - /mineroscup/            sitio público ([mineros_cup])
    - /mineroscup/registro/   pedir acceso ([mineros_cup_registro])
-   - /mineroscup/intranet/   entrar a la intranet ([mineros_cup_intranet])
+   - /intranetmineroscup/    entrar a la intranet ([mineros_cup_intranet])
+   Si venías de la 2.1.0, la antigua /mineroscup/intranet/ redirige sola a /intranetmineroscup/.
    Si ya existían, no se tocan. Puedes editarlas con Elementor y mover los shortcodes donde quieras.
 4. En Mineros Cup > Ajustes completa el WhatsApp, Instagram y correo públicos.
 
@@ -32,3 +33,6 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 == Lo que no funciona en WordPress ==
 - "Analizar con Claude" (solo en la intranet de claude.ai).
 - Borradores de Gmail: los correos se envían desde el correo del sitio (wp_mail). Conviene un plugin SMTP para que no caigan en spam.
+
+== Cambios ==
+2.2.0: la intranet se mueve a /intranetmineroscup/ y la dirección antigua redirige ahí.

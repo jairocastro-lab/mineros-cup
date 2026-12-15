@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.1.0' );
+define( 'MCUP_VERSION', '2.2.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -23,7 +23,7 @@ function mcup_activate() {
 	flush_rewrite_rules();
 }
 
-/** Crea /mineroscup (sitio público), /mineroscup/registro y /mineroscup/intranet si no existen. */
+/** Crea /mineroscup (sitio público), /mineroscup/registro e /intranetmineroscup si no existen. */
 function mcup_crear_paginas() {
 	$main = get_page_by_path( 'mineroscup' );
 	if ( ! $main ) {
@@ -36,7 +36,6 @@ function mcup_crear_paginas() {
 	update_option( 'mcup_page_id', $main->ID );
 	$hijas = array(
 		'registro' => array( 'Registro Mineros Cup', '[mineros_cup_registro]', 'mcup_registro_url' ),
-		'intranet' => array( 'Intranet Mineros Cup', '[mineros_cup_intranet]', 'mcup_intranet_page_url' ),
 	);
 	foreach ( $hijas as $slug => $def ) {
 		$p = get_page_by_path( 'mineroscup/' . $slug );
@@ -48,7 +47,41 @@ function mcup_crear_paginas() {
 			update_option( $def[2], get_permalink( $p ) );
 		}
 	}
+	mcup_crear_intranet();
 }
+
+/** La intranet vive en /intranetmineroscup/ (pedido del club). La antigua /mineroscup/intranet/ redirige ahí. */
+function mcup_crear_intranet() {
+	$p = get_page_by_path( 'intranetmineroscup' );
+	if ( ! $p ) {
+		$id = wp_insert_post( array( 'post_title' => 'Intranet Mineros Cup', 'post_name' => 'intranetmineroscup', 'post_content' => '[mineros_cup_intranet]', 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
+		$p  = $id && ! is_wp_error( $id ) ? get_post( $id ) : null;
+	}
+	if ( ! $p ) {
+		return;
+	}
+	update_option( 'mcup_intranet_page_id', $p->ID );
+	$url  = get_permalink( $p );
+	$prev = get_option( 'mcup_intranet_page_url', '' );
+	$vieja = get_page_by_path( 'mineroscup/intranet' );
+	/* Pasa a la nueva dirección si no había una o si apuntaba a la página antigua. */
+	if ( ! $prev || ( $vieja && untrailingslashit( $prev ) === untrailingslashit( get_permalink( $vieja ) ) ) ) {
+		update_option( 'mcup_intranet_page_url', $url );
+	}
+}
+
+function mcup_redirigir_intranet_vieja() {
+	if ( ! is_page() ) {
+		return;
+	}
+	$vieja = get_page_by_path( 'mineroscup/intranet' );
+	$nueva = get_option( 'mcup_intranet_page_id' );
+	if ( $vieja && $nueva && (int) get_queried_object_id() === (int) $vieja->ID && (int) $vieja->ID !== (int) $nueva ) {
+		wp_safe_redirect( get_permalink( $nueva ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'mcup_redirigir_intranet_vieja', 0 );
 register_activation_hook( MCUP_DIR . 'mineroscup.php', 'mcup_activate' );
 
 function mcup_maybe_upgrade() {
@@ -279,7 +312,7 @@ function mcup_settings_page() {
 				<tr><th scope="row"><label for="mcup_registro_url">Página de registro</label></th>
 				<td><input type="url" class="large-text" id="mcup_registro_url" name="mcup_registro_url" placeholder="https://www.lotaschwager.cl/registro-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_registro_url', '' ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_intranet_page_url">Página de la intranet</label></th>
-				<td><input type="url" class="large-text" id="mcup_intranet_page_url" name="mcup_intranet_page_url" placeholder="https://www.lotaschwager.cl/intranet-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_intranet_page_url', '' ) ); ?>"><p class="description">Donde pusiste [mineros_cup_intranet]. Al iniciar sesión, las cuentas del torneo llegan aquí.</p></td></tr>
+				<td><input type="url" class="large-text" id="mcup_intranet_page_url" name="mcup_intranet_page_url" placeholder="https://www.lotaschwager.cl/intranetmineroscup/" value="<?php echo esc_attr( get_option( 'mcup_intranet_page_url', '' ) ); ?>"><p class="description">Donde pusiste [mineros_cup_intranet]. Al iniciar sesión, las cuentas del torneo llegan aquí.</p></td></tr>
 				<tr><th scope="row"><label for="mcup_ciudad">Ciudad de la sede</label></th>
 				<td><input class="regular-text" id="mcup_ciudad" name="mcup_ciudad" value="<?php echo esc_attr( get_option( 'mcup_ciudad', 'Coronel, Región del Biobío' ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_c_whatsapp">WhatsApp público</label></th>

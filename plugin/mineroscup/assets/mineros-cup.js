@@ -48,11 +48,13 @@ function init(root){
   if(C2.correo){cl.push(['Correo','mailto:'+C2.correo,C2.correo])}
   var h='';
   var navItems=S.filter(function(s){return NAMES[s]&&(s!=='contacto'||cl.length)});
-  if(has('cabecera')&&navItems.length>2){var ext='';if(C.registro)ext+='<a class="mc-nav-r" href="'+esc(C.registro)+'">Inscribe a tu escuela</a>';if(C.intranet)ext+='<a href="'+esc(C.intranet)+'">Intranet</a>';h+='<nav class="mc-nav" aria-label="Secciones Mineros Cup">'+navItems.map(function(s){return '<a href="#'+pre+s+'">'+NAMES[s]+'</a>'}).join('')+ext+'</nav>'}
+  /* Con la plantilla de pantalla completa la barra del torneo ya está arriba: no se repite. */
+  if(has('cabecera')&&navItems.length>2&&!C.plantilla){var ext='<span class="mc-nav-acts">';if(C.intranet)ext+='<a class="mc-btn mc-ghost" href="'+esc(C.intranet)+'" title="Para escuelas inscritas y la organización">Intranet</a>';if(C.inscripcion)ext+='<a class="mc-btn mc-cta" href="'+esc(C.inscripcion)+'">Inscribe a tu escuela</a>';ext+='</span>';h+='<nav class="mc-nav" aria-label="Secciones Mineros Cup"><span class="mc-nav-l">'+navItems.map(function(s){return '<a href="#'+pre+s+'">'+NAMES[s]+'</a>'}).join('')+'</span>'+ext+'</nav>'}
   var ds=T.dias.map(pd),when=ds.map(function(d){return d.getDate()}).join(', ').replace(/, (\d+)$/,' y $1')+' de '+MN[ds[0].getMonth()]+' de '+ds[0].getFullYear();
   S.forEach(function(s){
-    if(s==='cabecera')h+='<div class="mc-hero"><div class="mc-wrap"><div class="mc-txt"><p class="mc-title"><small>Copa de Verano '+ds[0].getFullYear()+'</small>Mineros <span class="g">Cup</span></p><p class="mc-when">'+esc(when)+'</p><p class="mc-where">'+esc(T.sede)+', '+esc(String(T.ciudad||'').split(',')[0])+' · Torneo de escuelas de fútbol</p><div class="mc-cd"></div></div><div class="mc-scene">'+scene()+crestSvg('mc-crest')+'</div></div></div>';
+    if(s==='cabecera')h+='<div class="mc-hero"><div class="mc-wrap"><div class="mc-txt"><p class="mc-title"><small>Copa de Verano '+ds[0].getFullYear()+'</small>Mineros <span class="g">Cup</span></p><p class="mc-when">'+esc(when)+'</p><p class="mc-where">'+esc(T.sede)+', '+esc(String(T.ciudad||'').split(',')[0])+' · Torneo de escuelas de fútbol</p><div class="mc-cd"></div>'+(C.inscripcion||has('fixture')?'<div class="mc-ctas">'+(C.inscripcion?'<a class="mc-btn mc-cta mc-big" href="'+esc(C.inscripcion)+'">Inscribe a tu escuela</a>':'')+(has('fixture')?'<a class="mc-btn mc-ghost mc-big" href="#'+pre+'fixture">Ver fixture</a>':'')+'</div>'+(C.inscripcion?'<p class="mc-open"><span class="mc-dot"></span>Inscripciones abiertas'+(C.cierre?' · '+esc(C.cierre):'')+'</p>':''):'')+'</div><div class="mc-scene">'+scene()+crestSvg('mc-crest')+'</div></div></div>';
     if(s==='cifras'){var np=(D.partidos||[]).length;h+='<div class="mc-band mc-facts"><div class="mc-wrap">'+[[T.escuelas,'escuelas'],[cats.length,'categorías'+(cats.length?', de '+cats[0].nombre+' a '+cats[cats.length-1].nombre:'')],[T.dias.length,'días de fútbol'],[np||'Por definir',np?'partidos':'cantidad de partidos']].map(function(x){return '<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div></div>'}
+    if(s==='inscripcion'&&C.inscripcion){h+='<section class="mc-band mc-insc" id="'+pre+'inscripcion"><div class="mc-wrap"><div class="mc-insc-head"><div><h2>Inscribe a tu escuela</h2><p>Todo en un solo formulario, en unos 15 minutos. Puedes dejarlo a medias y seguir después desde el mismo equipo.</p></div><a class="mc-btn mc-cta mc-big" href="'+esc(C.inscripcion)+'">Empezar inscripción</a></div><ol class="mc-steps"><li><b>Escuela y contactos</b><span>Nombre, comuna y el encargado que recibirá los avisos.</span></li><li><b>Equipos por categoría</b><span>'+(cats.length?esc(cats[0].nombre)+' a '+esc(cats[cats.length-1].nombre)+', ':'')+'un equipo por categoría.</span></li><li><b>Jugadores y adultos</b><span>Nómina con RUT y fecha de nacimiento, y hasta 3 adultos responsables por equipo.</span></li><li><b>Documentos</b><span>Certificado de inhabilidades de cada adulto, autorizaciones y fichas médicas. Lo que falte se sube después.</span></li></ol><p class="mc-small">Al enviar recibes un número de inscripción por correo. Cuando la organización la apruebe, el encargado entra a la <strong>intranet</strong> para completar lo pendiente y ver su fixture.</p></div></section>'}
     if(s==='fixture')h+='<section class="mc-band" id="'+pre+'fixture"><div class="mc-wrap"><h2>Fixture</h2><div class="mc-chips mc-days" role="group" aria-label="Día"></div>'+(C.categoria?'':'<div class="mc-chips mc-cats" role="group" aria-label="Categoría"></div>')+'<div class="mc-list"></div></div></section>';
     if(s==='resultados')h+='<section class="mc-band mc-alt" id="'+pre+'resultados"><div class="mc-wrap"><h2>Resultados y tablas</h2><div class="mc-tables"></div></div></section>';
     if(s==='avisos'){var av=(D.avisos||[]).slice().sort(function(a,b){return String(b.fecha).localeCompare(a.fecha)});h+='<section class="mc-band" id="'+pre+'avisos"><div class="mc-wrap"><h2>Avisos</h2><div class="mc-news">'+(av.length?av.map(function(a){var d=pd(a.fecha);return '<article><time datetime="'+esc(a.fecha)+'">'+d.getDate()+' de '+MN[d.getMonth()]+'</time><h3>'+esc(a.titulo)+'</h3><p>'+esc(a.texto)+'</p></article>'}).join(''):'<p>Sin avisos por ahora.</p>')+'</div></div></section>'}
@@ -62,6 +64,7 @@ function init(root){
     if(s==='contacto'&&cl.length)h+='<section class="mc-band" id="'+pre+'contacto"><div class="mc-wrap"><h2>Contacto</h2><div class="mc-contact">'+cl.map(function(x){return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener"><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></a>'}).join('')+'</div></div></section>';
   });
   root.innerHTML=h;
+  if(C.ancho!=='tema'&&!C.plantilla)bleed(root);
   var q=function(s){return root.querySelector(s)};
 
   function partidos(){return st.demo?sample(D):(D.partidos||[])}
@@ -114,6 +117,14 @@ function init(root){
   });
   fixture();tablas();
   if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+}
+/* A todo el ancho de la ventana aunque el tema ponga el contenido en una columna angosta. */
+function bleed(root){
+  var st=root.style;
+  function fit(){['margin-left','margin-right','width','max-width'].forEach(function(k){st.removeProperty(k)});var w=document.documentElement.clientWidth,r=root.getBoundingClientRect();if(r.width>=w-2)return;var x=-r.left+(parseFloat(getComputedStyle(root).marginLeft)||0);
+    /* 'important' porque algunos temas (los de bloques) fuerzan los márgenes del contenido con !important */
+    st.setProperty('width',w+'px','important');st.setProperty('max-width','none','important');st.setProperty('margin-right','0','important');st.setProperty('margin-left',x+'px','important');root.classList.add('mc-bleed')}
+  fit();var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,120)});
 }
 function boot(){Array.prototype.forEach.call(document.querySelectorAll('[data-mcup]'),function(r){if(!r.getAttribute('data-mcup-ok')){r.setAttribute('data-mcup-ok','1');init(r)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

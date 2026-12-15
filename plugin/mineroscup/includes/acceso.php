@@ -79,8 +79,11 @@ function mcup_registro_shortcode() {
 	ob_start();
 	?>
 	<div class="mcup mcup-form">
-		<h2>Registro Mineros Cup</h2>
-		<p>Pide acceso a la intranet del torneo. La organización aprueba cada solicitud antes de activarla.</p>
+		<h2>Acceso a la intranet</h2>
+		<p>Para la organización, el staff y los delegados de escuelas ya inscritas. La organización aprueba cada solicitud antes de activarla.</p>
+		<?php $insc = get_option( 'mcup_insc_page_url', '' ); if ( $insc && function_exists( 'mcup_insc_abiertas' ) && mcup_insc_abiertas() ) : ?>
+		<p class="mc-callout"><strong>¿Quieres inscribir a tu escuela?</strong> No necesitas este formulario: <a href="<?php echo esc_url( $insc ); ?>">usa la inscripción de escuelas</a>. Ahí registras equipos, jugadores y adultos, y la cuenta del encargado se crea sola.</p>
+		<?php endif; ?>
 		<?php echo $msg; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<form method="post" novalidate>
 			<?php wp_nonce_field( 'mcup_registro', 'mcup_nonce' ); ?>

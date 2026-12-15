@@ -15,6 +15,7 @@ function mcup_intranet_url() {
 /** Página completa de la intranet. */
 function mcup_servir_intranet() {
 	if ( empty( $_GET['mcup_intranet'] ) ) {
+		mcup_intranet_en_su_pagina();
 		return;
 	}
 	if ( ! is_user_logged_in() ) {
@@ -34,7 +35,8 @@ function mcup_servir_intranet() {
 	$html = (string) file_get_contents( MCUP_DIR . 'assets/intranet.html' );
 	$html = str_replace( '__MCUP__', wp_json_encode( $conf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ), $html );
 	$html = str_replace( '__SHIM__', esc_url( MCUP_URL . 'assets/intranet-shim.js?v=' . MCUP_VERSION ), $html );
-	$bar  = '<div style="position:fixed;right:10px;bottom:10px;z-index:99;font:13px system-ui;background:#141414;color:#fff;border-radius:8px;padding:6px 10px;opacity:.9">' . esc_html( $u->display_name ) . ' · <a style="color:#F5B82E" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '" target="_top">Salir</a></div>';
+	$sitio = get_option( 'mcup_page_id' ) ? get_permalink( get_option( 'mcup_page_id' ) ) : home_url( '/' );
+	$bar   = '<div class="mcup-userbar">' . esc_html( $u->display_name ) . ' · <a href="' . esc_url( $sitio ) . '" target="_top">Ver sitio del torneo</a> · <a href="' . esc_url( wp_logout_url( $sitio ) ) . '" target="_top">Salir</a></div>';
 	$html = preg_replace( '/<body([^>]*)>/', '<body$1>' . $bar, $html, 1 );
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
@@ -43,6 +45,20 @@ function mcup_servir_intranet() {
 	exit;
 }
 add_action( 'template_redirect', 'mcup_servir_intranet', 1 );
+
+/**
+ * En /intranetmineroscup/ (la página con [mineros_cup_intranet]) quien ya tiene acceso ve la intranet
+ * directo y a pantalla completa, sin el marco del tema ni un recuadro con barra de desplazamiento.
+ * Quien no ha entrado ve el formulario de ingreso dentro de la página.
+ */
+function mcup_intranet_en_su_pagina() {
+	$pid = (int) get_option( 'mcup_intranet_page_id' );
+	if ( ! $pid || ! is_page( $pid ) || ! is_user_logged_in() || ! mcup_rol() || 'marco' === get_option( 'mcup_intranet_modo', 'directa' ) ) {
+		return;
+	}
+	$_GET['mcup_intranet'] = '1';
+	mcup_servir_intranet();
+}
 
 /** [mineros_cup_intranet]: acceso, estado del registro o la intranet embebida. */
 function mcup_intranet_shortcode( $atts ) {
@@ -60,7 +76,8 @@ function mcup_intranet_shortcode( $atts ) {
 				'label_remember' => 'Recordarme',
 			)
 		);
-		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p>Entra con la cuenta que te aprobó la organización.</p>' . $form . '<p><a href="' . esc_url( wp_lostpassword_url( get_permalink() ) ) . '">¿Olvidaste tu contraseña?</a>' . ( $reg ? ' · <a href="' . esc_url( $reg ) . '">Pedir acceso</a>' : '' ) . '</p></div>';
+		$insc = function_exists( 'mcup_insc_abiertas' ) && mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '';
+		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p>Para escuelas inscritas y la organización. Entra con la cuenta que te aprobó la organización.</p>' . $form . '<p><a href="' . esc_url( wp_lostpassword_url( get_permalink() ) ) . '">¿Olvidaste tu contraseña o es tu primera vez?</a>' . ( $reg ? ' · <a href="' . esc_url( $reg ) . '">Pedir acceso (organización y staff)</a>' : '' ) . '</p>' . ( $insc ? '<p class="mc-callout">¿Tu escuela todavía no está inscrita? <a href="' . esc_url( $insc ) . '"><strong>Inscríbela aquí</strong></a>.</p>' : '' ) . '</div>';
 	}
 	if ( ! mcup_rol() ) {
 		$e = mcup_estado( get_current_user_id() );

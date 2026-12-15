@@ -1,0 +1,83 @@
+{
+  "actualizado": "2026-12-08",
+  "torneo": {
+    "nombre": "Copa de Verano Mineros Cup",
+    "inicio": "2027-01-14T09:00:00-03:00",
+    "dias": [
+      "2027-01-14",
+      "2027-01-15",
+      "2027-01-16"
+    ],
+    "sede": "Estadio Federico Schwager",
+    "ciudad": "Coronel, Región del Biobío",
+    "organiza": "Club Deportes Lota Schwager",
+    "escuelas": 12
+  },
+  "categorias": [
+    {
+      "id": "s9",
+      "nombre": "Sub 9",
+      "nacidos": "2018 o después",
+      "sistema": "Fútbol 7",
+      "cancha": "Cuarto de cancha",
+      "tiempo": "2 × 20 min",
+      "balon": "N° 4",
+      "horario": "09:00 a 10:00 y 11:00 a 12:00"
+    },
+    {
+      "id": "s11",
+      "nombre": "Sub 11",
+      "nacidos": "2016 o después",
+      "sistema": "Fútbol 7",
+      "cancha": "Cuarto de cancha",
+      "tiempo": "2 × 20 min",
+      "balon": "N° 4",
+      "horario": "11:00 a 12:00 y 13:00 a 14:00"
+    },
+    {
+      "id": "s13",
+      "nombre": "Sub 13",
+      "nacidos": "2014 o después",
+      "sistema": "Fútbol 9",
+      "cancha": "Media cancha",
+      "tiempo": "2 × 25 min",
+      "balon": "N° 5",
+      "horario": "15:00 a 17:00"
+    },
+    {
+      "id": "s15",
+      "nombre": "Sub 15",
+      "nacidos": "2012 o después",
+      "sistema": "Fútbol 9 u 11 (por definir)",
+      "cancha": "Media cancha",
+      "tiempo": "2 × 25 min",
+      "balon": "N° 5",
+      "horario": "18:00 a 20:00"
+    },
+    {
+      "id": "s17",
+      "nombre": "Sub 17",
+      "nacidos": "2010 o después",
+      "sistema": "Fútbol 11",
+      "cancha": "Cancha completa",
+      "tiempo": "2 × 30 min",
+      "balon": "N° 5",
+      "horario": "20:00 a 22:00 (por confirmar)"
+    }
+  ],
+  "equipos": [],
+  "partidos": [],
+  "avisos": [
+    {
+      "fecha": "2026-12-08",
+      "titulo": "Fechas confirmadas",
+      "texto": "La Copa de Verano Mineros Cup se juega el jueves 14, viernes 15 y sábado 16 de enero de 2027 en el Estadio Federico Schwager. Participan 12 escuelas de fútbol en cinco categorías, de Sub 9 a Sub 17."
+    }
+  ],
+  "bases": [],
+  "contacto": {
+    "correo": "",
+    "instagram": "",
+    "whatsapp": ""
+  }
+}

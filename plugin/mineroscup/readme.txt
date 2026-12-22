@@ -1,5 +1,5 @@
 === Mineros Cup ===
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -45,6 +45,16 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 - "Analizar con Claude" (solo en la intranet de claude.ai).
 - Borradores de Gmail: los correos se envían desde el correo del sitio (wp_mail). Conviene un plugin SMTP para que no caigan en spam.
 
+== Reglas del torneo (confirmadas el 22-dic-2026) ==
+- Edad: Sub 9 = nacidos 2018 y 2019; las demás, nacidos en 2027 menos N o después. Las niñas pueden tener 1 año más (casilla "Niña").
+- Cada jugador en un solo equipo (se revisa por RUT en todo el torneo).
+- Máximo de jugadores: Sub 9 y Sub 11: 12; Sub 13: 15; Sub 15 y Sub 17: 18.
+- Máximo 3 adultos por equipo, cada uno con certificado de inhabilidades (obligatorio para enviar la inscripción).
+- Cuota: $15.000 por jugador.
+- Inscripciones hasta el 8 de enero (se cierran solas) y cambios de nómina de las escuelas hasta el 12 de enero. Ambas fechas se cambian en Mineros Cup > Ajustes. La organización puede editar después de esas fechas.
+Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
+
 == Cambios ==
+2.4.0: reglas confirmadas (edades con tope y tolerancia para niñas, un jugador por categoría, máximos, cuota $15.000, certificado obligatorio, plazos de inscripción y de nómina).
 2.3.0: inscripción en línea de escuelas (equipos, jugadores, adultos, documentos); plantilla de pantalla completa; intranet directa a todo el ancho con colores del torneo; ficha de inscripción y adultos responsables en la intranet; botones con propósito claro; corrige error al actualizar el plugin (las páginas se crean en 'init').
 2.2.0: la intranet se mueve a /intranetmineroscup/ y la dirección antigua redirige ahí.

@@ -28,8 +28,89 @@ function mcup_insc_roles_adulto() {
 	return array( 'Entrenador o DT', 'Ayudante técnico', 'Delegado', 'Preparador físico', 'Kinesiólogo o paramédico' );
 }
 
+/* Plazos confirmados por el club (22-dic): inscripciones hasta el 8 de enero y cambios de nómina hasta el 12. */
+define( 'MCUP_INSC_HASTA', '2027-01-08' );
+define( 'MCUP_NOMINA_HASTA', '2027-01-12' );
+
+function mcup_hoy() {
+	return wp_date( 'Y-m-d' );
+}
+
+function mcup_insc_hasta() {
+	$d = (string) get_option( 'mcup_insc_hasta', MCUP_INSC_HASTA );
+	return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ? $d : '';
+}
+
+function mcup_nomina_hasta() {
+	$d = (string) get_option( 'mcup_nomina_hasta', MCUP_NOMINA_HASTA );
+	return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ? $d : '';
+}
+
+/** "viernes 8 de enero" */
+function mcup_fecha_txt( $ymd ) {
+	if ( ! $ymd ) {
+		return '';
+	}
+	$dias  = array( 'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado' );
+	$meses = array( 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre' );
+	$t     = strtotime( $ymd . ' 12:00:00' );
+	return $dias[ (int) gmdate( 'w', $t ) ] . ' ' . (int) gmdate( 'j', $t ) . ' de ' . $meses[ (int) gmdate( 'n', $t ) - 1 ];
+}
+
+/** Abiertas si el club no las cerró a mano y no pasó la fecha de cierre (el día de cierre cuenta completo). */
 function mcup_insc_abiertas() {
-	return 'no' !== get_option( 'mcup_insc_abiertas', 'si' );
+	$h = mcup_insc_hasta();
+	return 'no' !== get_option( 'mcup_insc_abiertas', 'si' ) && ( ! $h || mcup_hoy() <= $h );
+}
+
+/** ¿La escuela todavía puede cambiar su nómina (equipos, jugadores y adultos)? */
+function mcup_nomina_abierta() {
+	$h = mcup_nomina_hasta();
+	return ! $h || mcup_hoy() <= $h;
+}
+
+function mcup_insc_cierre_txt() {
+	$txt = (string) get_option( 'mcup_insc_cierre', '' );
+	return '' !== $txt ? $txt : ( mcup_insc_hasta() ? 'hasta el ' . mcup_fecha_txt( mcup_insc_hasta() ) : '' );
+}
+
+/**
+ * Regla de edad. Sub N: nacidos desde anoDesde (y hasta anoHasta si la categoría lo tiene, p. ej. Sub 9 = 2018-2019).
+ * Las niñas pueden tener hasta "toleranciaNinas" años más (confirmado: 1 año).
+ * Devuelve '' si cumple o el motivo si no.
+ */
+function mcup_edad_error( $nac, $nina, $cat, $cfg = null ) {
+	$cfg   = $cfg ? $cfg : mcup_get( 'config', 'torneo' );
+	$y     = (int) substr( (string) $nac, 0, 4 );
+	$desde = (int) ( $cat['anoDesde'] ?? 0 );
+	$hasta = (int) ( $cat['anoHasta'] ?? 0 );
+	$tol   = $nina ? (int) ( $cfg['toleranciaNinas'] ?? 0 ) : 0;
+	$rango = $hasta ? 'nacidos entre ' . $desde . ' y ' . $hasta : 'nacidos en ' . $desde . ' o después';
+	if ( ! $y ) {
+		return '';
+	}
+	if ( $desde && $y < $desde - $tol ) {
+		return 'nació en ' . $y . ' y ' . ( $cat['nombre'] ?? 'la categoría' ) . ' es para ' . $rango . ( $tol ? ' (niñas desde ' . ( $desde - $tol ) . ')' : ( (int) ( $cfg['toleranciaNinas'] ?? 0 ) && $y === $desde - 1 ? '; si es niña, márcalo' : '' ) ) . '.';
+	}
+	if ( $hasta && $y > $hasta ) {
+		return 'nació en ' . $y . ' y ' . ( $cat['nombre'] ?? 'la categoría' ) . ' es para ' . $rango . '.';
+	}
+	return '';
+}
+
+/** RUT de jugadores ya inscritos en cualquier equipo: rut => [equipo, nombre]. */
+function mcup_ruts_inscritos( $excepto_id = '' ) {
+	$out = array();
+	foreach ( mcup_all( 'jugadores' ) as $j ) {
+		if ( $excepto_id && $j['id'] === $excepto_id ) {
+			continue;
+		}
+		$k = strtoupper( preg_replace( '/[^0-9kK]/', '', (string) ( $j['rut'] ?? '' ) ) );
+		if ( $k ) {
+			$out[ $k ] = array( $j['equipo'] ?? '', $j['nombre'] ?? '' );
+		}
+	}
+	return $out;
 }
 
 /** Configuración que necesita el formulario (sin datos privados). */
@@ -43,6 +124,7 @@ function mcup_insc_config() {
 			'anoDesde' => (int) ( $c['anoDesde'] ?? 0 ),
 			'sistema'  => $c['sistema'] ?? '',
 			'max'      => (int) ( $c['inscMax'] ?? 0 ),
+			'anoHasta' => (int) ( $c['anoHasta'] ?? 0 ),
 		);
 	}
 	$bases = array();
@@ -68,7 +150,10 @@ function mcup_insc_config() {
 		'docs'      => $docs,
 		'bases'     => $bases,
 		'abiertas'  => mcup_insc_abiertas(),
-		'cierre'    => (string) get_option( 'mcup_insc_cierre', '' ),
+		'cierre'    => mcup_insc_cierre_txt(),
+		'nomina'    => mcup_nomina_hasta() ? mcup_fecha_txt( mcup_nomina_hasta() ) : '',
+		'cuota'     => (int) ( $cfg['cuota'] ?? 0 ),
+		'tolNinas'  => (int) ( $cfg['toleranciaNinas'] ?? 0 ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
 		'sitio'     => get_option( 'mcup_page_id' ) ? get_permalink( get_option( 'mcup_page_id' ) ) : home_url( '/' ),
 		'contacto'  => array(
@@ -282,8 +367,9 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	foreach ( (array) ( $cfg['cats'] ?? array() ) as $cc ) {
 		$cats[ $cc['id'] ] = $cc;
 	}
-	$equipos = array();
-	$ruts    = array();
+	$equipos   = array();
+	$ruts      = array();
+	$inscritos = mcup_ruts_inscritos();
 	foreach ( (array) ( $d['equipos'] ?? array() ) as $q ) {
 		$cid = sanitize_key( $q['cat'] ?? '' );
 		if ( ! isset( $cats[ $cid ] ) ) {
@@ -294,7 +380,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 			continue;
 		}
 		$cn      = $cats[ $cid ]['nombre'] ?? $cid;
-		$desde   = (int) ( $cats[ $cid ]['anoDesde'] ?? 0 );
+		$max     = (int) ( $cats[ $cid ]['inscMax'] ?? 0 );
 		$adultos = array();
 		foreach ( array_slice( (array) ( $q['adultos'] ?? array() ), 0, 50 ) as $a ) {
 			if ( '' === $t( $a['nombre'] ?? '' ) ) {
@@ -306,6 +392,9 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 			$cert = null;
 			if ( ! empty( $a['cert'] ) ) {
 				$cert = mcup_insc_tomar_archivo( $a['cert'], $hash );
+			}
+			if ( ! $cert ) {
+				$err[] = $cn . ': falta el certificado de inhabilidades de ' . $t( $a['nombre'] ) . ' (es obligatorio).';
 			}
 			$adultos[] = array(
 				'nombre'   => $t( $a['nombre'] ),
@@ -334,12 +423,18 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 			}
 			if ( ! $nac ) {
 				$err[] = $cn . ': falta la fecha de nacimiento de ' . $jn . '.';
-			} elseif ( $desde && (int) substr( $nac, 0, 4 ) < $desde ) {
-				$err[] = $cn . ': ' . $jn . ' nació en ' . substr( $nac, 0, 4 ) . ' y la categoría es para nacidos en ' . $desde . ' o después.';
+			} else {
+				$edad = mcup_edad_error( $nac, ! empty( $j['nina'] ), $cats[ $cid ], $cfg );
+				if ( $edad ) {
+					$err[] = $cn . ': ' . $jn . ' ' . $edad;
+				}
 			}
 			$rk = mcup_rut_fmt( $j['rut'] ?? '' );
+			$rl = strtoupper( preg_replace( '/[^0-9kK]/', '', $rk ) );
 			if ( $rk && isset( $ruts[ $rk ] ) ) {
-				$err[] = 'El RUT ' . $rk . ' (' . $jn . ') aparece dos veces en la inscripción.';
+				$err[] = 'El RUT ' . $rk . ' (' . $jn . ') aparece en dos categorías. Cada jugador puede estar en un solo equipo.';
+			} elseif ( $rl && isset( $inscritos[ $rl ] ) ) {
+				$err[] = 'El RUT ' . $rk . ' (' . $jn . ') ya está inscrito en otro equipo del torneo. Si es un error, escribe a la organización.';
 			}
 			$ruts[ $rk ] = 1;
 			$jug[]       = array(
@@ -350,7 +445,11 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 				'apoderado' => $t( $j['apoderado'] ?? '' ),
 				'telefono'  => $t( $j['telefono'] ?? '', 40 ),
 				'emailApod' => sanitize_email( (string) ( $j['emailApod'] ?? '' ) ),
+				'nina'      => ! empty( $j['nina'] ),
 			);
+		}
+		if ( $max && count( $jug ) > $max ) {
+			$err[] = $cn . ': ' . count( $jug ) . ' jugadores; el máximo es ' . $max . '.';
 		}
 		$equipos[ $cid ] = array(
 			'cat'       => $cid,

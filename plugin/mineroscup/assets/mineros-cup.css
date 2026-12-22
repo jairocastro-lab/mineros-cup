@@ -200,7 +200,7 @@ body.mcup-pagina .mcup-main:has([data-mcup]){background:#fff}
 .mcup-insc .mi-tabs [aria-selected=true] small{background:var(--mc-or);color:#141414}
 .mcup-insc .mi-count{font-weight:700;margin:0 0 10px}
 .mcup-insc .mi-rows{display:grid;gap:8px}
-.mcup-insc .mi-rh,.mcup-insc .mi-r{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1.3fr) 70px minmax(0,1.6fr) minmax(0,1.3fr) 40px;gap:8px;align-items:center}
+.mcup-insc .mi-rh,.mcup-insc .mi-r{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1.3fr) 48px 64px minmax(0,1.5fr) minmax(0,1.3fr) 40px;gap:8px;align-items:center}
 .mcup-insc .mi-rh span{font-size:13px;font-weight:700;color:var(--mc-soft)}
 .mcup-insc .mi-r label{margin:0}.mcup-insc .mi-r label>span{display:none}
 .mcup-insc .mi-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--mc-line);background:#fff;font-size:22px;line-height:1;color:#777;cursor:pointer;padding:0}
@@ -238,3 +238,8 @@ body.mcup-pagina .mcup-main:has([data-mcup]){background:#fff}
 .mcup-insc .mi-done img{margin:0 auto 10px;display:block}
 .mcup-insc .mi-folio{display:inline-block;font-family:Anton,Impact,sans-serif;font-size:34px;background:#141414;color:var(--mc-or);border-radius:12px;padding:6px 18px;margin:4px 0 14px}
 .mcup-insc .mi-next{text-align:left;max-width:520px;margin:0 auto 20px;padding-left:22px}
+.mcup-insc .mi-nina{display:flex;justify-content:center;align-items:center}
+.mcup-insc .mi-nina input{width:22px;height:22px;accent-color:#141414;margin:0}
+.mcup-insc .mi-count.mi-e{color:var(--mi-bad)}
+@media(max-width:860px){.mcup-insc .mi-r label.mi-nina{flex-direction:row-reverse;justify-content:flex-end;gap:8px;align-self:end;padding-bottom:10px}}
+.mcup .mc-catnote{font-size:14px;color:var(--mc-soft);margin:10px 0 0}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Mineros Cup
  * Description: Copa de Verano Mineros Cup: sitio público ([mineros_cup]), inscripción de escuelas ([mineros_cup_inscripcion]), registro con aprobación ([mineros_cup_registro]) e intranet del torneo con permisos por rol ([mineros_cup_intranet]).
- * Version: 2.3.0
+ * Version: 2.4.0
  * Author: Club Deportes Lota Schwager
  * Text Domain: mineroscup
  * Plugin URI: https://www.lotaschwager.cl/mineroscup/

@@ -267,6 +267,9 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 				$misEq[] = $q['id'];
 			}
 		}
+		if ( in_array( $col, array( 'equipos', 'jugadores' ), true ) && ! mcup_nomina_abierta() ) {
+			return new WP_Error( 'mcup_forbidden', 'El plazo para cambiar la nómina terminó el ' . mcup_fecha_txt( mcup_nomina_hasta() ) . '. Para un cambio, escribe a la organización.', array( 'status' => 403 ) );
+		}
 		if ( 'equipos' === $col ) {
 			if ( ( $prev && ( $prev['escuela'] ?? '' ) !== $mia ) || ( $data['escuela'] ?? '' ) !== $mia ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes inscribir equipos de tu escuela.', array( 'status' => 403 ) );
@@ -285,7 +288,8 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			foreach ( array( 'pago', 'credencial' ) as $k ) {
 				$data[ $k ] = $prev[ $k ] ?? false;
 			}
-			return $data;
+			$err = mcup_validar_jugador( $id, $data );
+			return $err ? new WP_Error( 'mcup_forbidden', $err, array( 'status' => 400 ) ) : $data;
 		}
 	}
 	return $data;
@@ -322,6 +326,43 @@ function mcup_proteger_adultos( $data, $prev ) {
 	return $data;
 }
 
+/** Reglas del jugador que la escuela no puede saltarse: edad, un solo equipo y máximo de la nómina. */
+function mcup_validar_jugador( $id, $data ) {
+	$cfg = mcup_get( 'config', 'torneo' );
+	$eq  = mcup_get( 'equipos', $data['equipo'] ?? '' );
+	$cat = null;
+	foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
+		if ( ( $c['id'] ?? '' ) === ( $eq['cat'] ?? '' ) ) {
+			$cat = $c;
+		}
+	}
+	$nom = $data['nombre'] ?? 'El jugador';
+	if ( $cat && ! empty( $data['nac'] ) ) {
+		$e = mcup_edad_error( $data['nac'], ! empty( $data['nina'] ), $cat, $cfg );
+		if ( $e ) {
+			return $nom . ' ' . $e;
+		}
+	}
+	$rk = strtoupper( preg_replace( '/[^0-9kK]/', '', (string) ( $data['rut'] ?? '' ) ) );
+	$ya = mcup_ruts_inscritos( $id );
+	if ( $rk && isset( $ya[ $rk ] ) ) {
+		return 'El RUT de ' . $nom . ' ya está inscrito en otro equipo. Cada jugador puede estar en una sola categoría.';
+	}
+	$max = (int) ( $cat['inscMax'] ?? 0 );
+	if ( $max && ! mcup_get( 'jugadores', $id ) ) {
+		$n = 0;
+		foreach ( mcup_all( 'jugadores' ) as $j ) {
+			if ( ( $j['equipo'] ?? '' ) === ( $data['equipo'] ?? '' ) ) {
+				$n++;
+			}
+		}
+		if ( $n >= $max ) {
+			return 'Este equipo ya tiene ' . $n . ' jugadores, el máximo de ' . ( $cat['nombre'] ?? 'la categoría' ) . '.';
+		}
+	}
+	return '';
+}
+
 function mcup_puede_borrar( $rol, $col, $id ) {
 	if ( ! mcup_puede( $rol, $col, 'w' ) || 'planillero' === $rol ) {
 		return false;
@@ -329,6 +370,9 @@ function mcup_puede_borrar( $rol, $col, $id ) {
 	if ( 'escuela' === $rol ) {
 		$prev = mcup_get( $col, $id );
 		$mia  = mcup_mi_escuela();
+		if ( ! mcup_nomina_abierta() ) {
+			return false;
+		}
 		if ( 'equipos' === $col ) {
 			return $prev && ( $prev['escuela'] ?? '' ) === $mia;
 		}

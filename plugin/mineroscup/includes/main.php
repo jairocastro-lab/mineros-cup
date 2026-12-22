@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.3.0' );
+define( 'MCUP_VERSION', '2.4.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -21,11 +21,40 @@ function mcup_activate() {
 	mcup_install_roles();
 	mcup_install_db();
 	mcup_crear_paginas();
+	mcup_migrar_240();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
 
 /** Crea /mineroscup (sitio público), /mineroscup/registro e /intranetmineroscup si no existen. */
+/**
+ * Reglas confirmadas por el club el 22-dic-2026 (una sola vez por sitio): cuota $15.000, máximos de
+ * jugadores 12/12/15/18/18, Sub 9 = nacidos 2018-2019 y niñas con 1 año más. No toca las fechas del torneo.
+ */
+function mcup_migrar_240() {
+	if ( get_option( 'mcup_mig_240' ) ) {
+		return;
+	}
+	$cfg = mcup_get( 'config', 'torneo' );
+	if ( is_array( $cfg ) ) {
+		$max = array( 's9' => 12, 's11' => 12, 's13' => 15, 's15' => 18, 's17' => 18 );
+		foreach ( (array) ( $cfg['cats'] ?? array() ) as $i => $c ) {
+			$id = $c['id'] ?? '';
+			if ( isset( $max[ $id ] ) ) {
+				$cfg['cats'][ $i ]['inscMax'] = $max[ $id ];
+			}
+			if ( 's9' === $id ) {
+				$cfg['cats'][ $i ]['anoDesde'] = 2018;
+				$cfg['cats'][ $i ]['anoHasta'] = 2019;
+			}
+		}
+		$cfg['cuota']           = 15000;
+		$cfg['toleranciaNinas'] = 1;
+		mcup_put( 'config', 'torneo', $cfg );
+	}
+	update_option( 'mcup_mig_240', current_time( 'mysql' ), false );
+}
+
 function mcup_crear_paginas() {
 	$main = get_page_by_path( 'mineroscup' );
 	if ( ! $main ) {
@@ -123,7 +152,8 @@ function mcup_public_from_db() {
 		$cats[] = array(
 			'id'      => $c['id'],
 			'nombre'  => $c['nombre'] ?? '',
-			'nacidos' => ! empty( $c['anoDesde'] ) ? $c['anoDesde'] . ' o después' : '',
+			'nacidos' => ! empty( $c['anoDesde'] ) ? ( ! empty( $c['anoHasta'] ) ? $c['anoDesde'] . ' y ' . $c['anoHasta'] : $c['anoDesde'] . ' o después' ) : '',
+			'max'     => (int) ( $c['inscMax'] ?? 0 ),
 			'sistema' => $c['sistema'] ?? '',
 			'cancha'  => $c['cancha'] ?? '',
 			'tiempo'  => $min ? '2 × ' . $min . ' min' : '',
@@ -177,6 +207,8 @@ function mcup_public_from_db() {
 			'ciudad'   => get_option( 'mcup_ciudad', 'Coronel, Región del Biobío' ),
 			'organiza' => 'Club Deportes Lota Schwager',
 			'escuelas' => $activas ? $activas : 12,
+			'ninas'    => (int) ( $cfg['toleranciaNinas'] ?? 0 ),
+			'cuota'    => (int) ( $cfg['cuota'] ?? 0 ),
 		),
 		'categorias'  => $cats,
 		'partidos'    => $par,
@@ -261,7 +293,7 @@ function mcup_shortcode( $atts ) {
 		'registro'  => get_option( 'mcup_registro_url', '' ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
 		'inscripcion' => mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '',
-		'cierre'    => (string) get_option( 'mcup_insc_cierre', '' ),
+		'cierre'    => mcup_insc_cierre_txt(),
 		'plantilla' => function_exists( 'mcup_tpl_activa' ) && is_singular() && mcup_tpl_activa(),
 		'base'      => trailingslashit( dirname( (string) get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ) ),
 	);
@@ -285,6 +317,8 @@ function mcup_register_settings() {
 	register_setting( 'mcup', 'mcup_insc_page_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
 	register_setting( 'mcup', 'mcup_insc_abiertas', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'si' ) );
 	register_setting( 'mcup', 'mcup_insc_cierre', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
+	register_setting( 'mcup', 'mcup_insc_hasta', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => MCUP_INSC_HASTA ) );
+	register_setting( 'mcup', 'mcup_nomina_hasta', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => MCUP_NOMINA_HASTA ) );
 	register_setting( 'mcup', 'mcup_diseno', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'completa' ) );
 	register_setting( 'mcup', 'mcup_ciudad', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => 'Coronel, Región del Biobío' ) );
 	foreach ( array( 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp' ) as $o ) {
@@ -298,7 +332,7 @@ function mcup_flush_cache() {
 }
 add_action( 'update_option_mcup_source', 'mcup_flush_cache' );
 add_action( 'update_option_mcup_cache', 'mcup_flush_cache' );
-foreach ( array( 'mcup_insc_abiertas', 'mcup_insc_page_url', 'mcup_fuente', 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp', 'mcup_ciudad' ) as $mcup_o ) {
+foreach ( array( 'mcup_insc_hasta', 'mcup_insc_cierre', 'mcup_insc_abiertas', 'mcup_insc_page_url', 'mcup_fuente', 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp', 'mcup_ciudad' ) as $mcup_o ) {
 	add_action( 'update_option_' . $mcup_o, 'mcup_flush_cache' );
 }
 
@@ -331,7 +365,9 @@ function mcup_settings_page() {
 				<td><select id="mcup_diseno" name="mcup_diseno"><option value="completa"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'completa' ); ?>>Pantalla completa (recomendado)</option><option value="tema"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'tema' ); ?>>Dentro del diseño del tema</option></select><p class="description">Pantalla completa usa todo el ancho, con la barra del torneo arriba. También puedes elegir la plantilla “Mineros Cup – pantalla completa” en cualquier página (Atributos de página &gt; Plantilla).</p></td></tr>
 				<tr><th scope="row"><label for="mcup_insc_abiertas">Inscripciones de escuelas</label></th>
 				<td><select id="mcup_insc_abiertas" name="mcup_insc_abiertas"><option value="si"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'si' ); ?>>Abiertas</option><option value="no"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'no' ); ?>>Cerradas</option></select>
-				<p><label for="mcup_insc_cierre">Texto del plazo (opcional)</label><br><input class="regular-text" id="mcup_insc_cierre" name="mcup_insc_cierre" placeholder="Ej.: hasta el viernes 8 de enero" value="<?php echo esc_attr( get_option( 'mcup_insc_cierre', '' ) ); ?>"></p></td></tr>
+				<p><label for="mcup_insc_hasta">Último día para inscribirse</label><br><input type="date" id="mcup_insc_hasta" name="mcup_insc_hasta" value="<?php echo esc_attr( mcup_insc_hasta() ); ?>"> <span class="description">Después de ese día el formulario se cierra solo.</span></p>
+				<p><label for="mcup_nomina_hasta">Último día para cambiar nóminas</label><br><input type="date" id="mcup_nomina_hasta" name="mcup_nomina_hasta" value="<?php echo esc_attr( mcup_nomina_hasta() ); ?>"> <span class="description">Hasta ese día cada escuela edita sus jugadores y adultos en la intranet. Después solo la organización.</span></p>
+				<p><label for="mcup_insc_cierre">Texto del plazo (opcional)</label><br><input class="regular-text" id="mcup_insc_cierre" name="mcup_insc_cierre" placeholder="<?php echo esc_attr( 'hasta el ' . mcup_fecha_txt( mcup_insc_hasta() ) ); ?>" value="<?php echo esc_attr( get_option( 'mcup_insc_cierre', '' ) ); ?>"> <span class="description">Si lo dejas vacío se arma con la fecha de arriba.</span></p></td></tr>
 				<tr><th scope="row"><label for="mcup_insc_page_url">Página de inscripción</label></th>
 				<td><input type="url" class="large-text" id="mcup_insc_page_url" name="mcup_insc_page_url" value="<?php echo esc_attr( get_option( 'mcup_insc_page_url', '' ) ); ?>"><p class="description">Donde está [mineros_cup_inscripcion]. A ella lleva el botón “Inscribe a tu escuela”.</p></td></tr>
 				<tr><th scope="row"><label for="mcup_registro_url">Página de registro</label></th>

@@ -30,6 +30,7 @@ function mcup_servir_intranet() {
 		'rest'  => esc_url_raw( rest_url( 'mcup/v1/' ) ),
 		'nonce' => wp_create_nonce( 'wp_rest' ),
 		'home'  => home_url( '/' ),
+		'plazos' => array( 'nomina' => mcup_nomina_hasta(), 'nominaTxt' => mcup_fecha_txt( mcup_nomina_hasta() ), 'abierta' => mcup_nomina_abierta() ),
 		'me'    => array( 'id' => (string) $u->ID, 'name' => $u->display_name, 'rol' => mcup_rol_label( $rol ), 'escuela' => mcup_mi_escuela() ),
 	);
 	$html = (string) file_get_contents( MCUP_DIR . 'assets/intranet.html' );

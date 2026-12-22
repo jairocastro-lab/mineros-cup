@@ -53,12 +53,40 @@ add_action( 'template_redirect', 'mcup_servir_intranet', 1 );
  * Quien no ha entrado ve el formulario de ingreso dentro de la página.
  */
 function mcup_intranet_en_su_pagina() {
-	$pid = (int) get_option( 'mcup_intranet_page_id' );
-	if ( ! $pid || ! is_page( $pid ) || ! is_user_logged_in() || ! mcup_rol() || 'marco' === get_option( 'mcup_intranet_modo', 'directa' ) ) {
+	if ( ! is_singular() || ! is_user_logged_in() || ! mcup_rol() || 'marco' === get_option( 'mcup_intranet_modo', 'directa' ) || mcup_es_vista_editor() ) {
 		return;
+	}
+	$pid = (int) get_option( 'mcup_intranet_page_id' );
+	$id  = (int) get_queried_object_id();
+	if ( ! ( $pid && $id === $pid ) && ! mcup_pagina_tiene_intranet( $id ) ) {
+		return;
+	}
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // plugins de caché: nunca guardar la intranet
 	}
 	$_GET['mcup_intranet'] = '1';
 	mcup_servir_intranet();
+}
+
+/**
+ * ¿La página tiene el shortcode de la intranet? Sirve también si el club la armó con Elementor
+ * (el shortcode queda en _elementor_data y no en el contenido) o la puso en otra dirección.
+ */
+function mcup_pagina_tiene_intranet( $id ) {
+	if ( ! $id ) {
+		return false;
+	}
+	$post = get_post( $id );
+	if ( $post && has_shortcode( (string) $post->post_content, 'mineros_cup_intranet' ) ) {
+		return true;
+	}
+	$el = get_post_meta( $id, '_elementor_data', true );
+	return is_string( $el ) && false !== strpos( $el, 'mineros_cup_intranet' );
+}
+
+/** No tomar la página mientras se edita con Elementor u otro editor visual, para que se pueda editar. */
+function mcup_es_vista_editor() {
+	return is_preview() || isset( $_GET['elementor-preview'] ) || isset( $_GET['elementor_library'] ) || isset( $_GET['fl_builder'] ) || isset( $_GET['et_fb'] ) || ( defined( 'ELEMENTOR_VERSION' ) && class_exists( 'Elementor\\Plugin' ) && isset( \Elementor\Plugin::$instance->preview ) && \Elementor\Plugin::$instance->preview->is_preview_mode() ); // phpcs:ignore
 }
 
 /** [mineros_cup_intranet]: acceso, estado del registro o la intranet embebida. */
@@ -86,6 +114,9 @@ function mcup_intranet_shortcode( $atts ) {
 		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p class="mc-ok">' . esc_html( $m ) . '</p>' . ( $reg && ! $e ? '<p><a href="' . esc_url( $reg ) . '">Pedir acceso</a></p>' : '' ) . '</div>';
 	}
 	$h = max( 500, absint( $atts['alto'] ) );
+	if ( mcup_es_vista_editor() ) {
+		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p>Aquí se abre la intranet a pantalla completa para quien entra con su cuenta. En el editor solo se muestra este aviso.</p></div>';
+	}
 	return '<div class="mcup mcup-app"><p class="mc-applink"><a href="' . esc_url( mcup_intranet_url() ) . '" target="_blank" rel="noopener">Abrir la intranet en pantalla completa</a></p><iframe title="Intranet Mineros Cup" src="' . esc_url( mcup_intranet_url() ) . '" style="width:100%;height:' . $h . 'px;border:0;border-radius:12px;background:#fff" loading="lazy"></iframe></div>';
 }
 add_shortcode( 'mineros_cup_intranet', 'mcup_intranet_shortcode' );

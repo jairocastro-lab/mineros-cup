@@ -1,5 +1,5 @@
 === Mineros Cup ===
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -55,6 +55,7 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==
+2.4.1: la intranet se abre a pantalla completa en cualquier página que tenga [mineros_cup_intranet], también si se armó con Elementor; en el editor de Elementor muestra un aviso en vez de tomar la página; los plugins de caché no la guardan.
 2.4.0: reglas confirmadas (edades con tope y tolerancia para niñas, un jugador por categoría, máximos, cuota $15.000, certificado obligatorio, plazos de inscripción y de nómina).
 2.3.0: inscripción en línea de escuelas (equipos, jugadores, adultos, documentos); plantilla de pantalla completa; intranet directa a todo el ancho con colores del torneo; ficha de inscripción y adultos responsables en la intranet; botones con propósito claro; corrige error al actualizar el plugin (las páginas se crean en 'init').
 2.2.0: la intranet se mueve a /intranetmineroscup/ y la dirección antigua redirige ahí.

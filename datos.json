@@ -1,12 +1,13 @@
 {
-  "actualizado": "2026-12-08",
+  "actualizado": "2026-12-24",
   "torneo": {
     "nombre": "Copa de Verano Mineros Cup",
     "inicio": "2027-01-14T09:00:00-03:00",
     "dias": [
       "2027-01-14",
       "2027-01-15",
-      "2027-01-16"
+      "2027-01-16",
+      "2027-01-17"
     ],
     "sede": "Estadio Federico Schwager",
     "ciudad": "Coronel, Región del Biobío",
@@ -17,7 +18,7 @@
     {
       "id": "s9",
       "nombre": "Sub 9",
-      "nacidos": "2018 o después",
+      "nacidos": "2018 y 2019",
       "sistema": "Fútbol 7",
       "cancha": "Cuarto de cancha",
       "tiempo": "2 × 20 min",
@@ -69,9 +70,9 @@
   "partidos": [],
   "avisos": [
     {
-      "fecha": "2026-12-08",
-      "titulo": "Fechas confirmadas",
-      "texto": "La Copa de Verano Mineros Cup se juega el jueves 14, viernes 15 y sábado 16 de enero de 2027 en el Estadio Federico Schwager. Participan 12 escuelas de fútbol en cinco categorías, de Sub 9 a Sub 17."
+      "fecha": "2026-12-24",
+      "titulo": "Fechas confirmadas: 14 al 17 de enero",
+      "texto": "La Copa de Verano Mineros Cup se juega del jueves 14 al domingo 17 de enero de 2027 (cuatro días) en el Estadio Federico Schwager. Participan 12 escuelas de fútbol en cinco categorías, de Sub 9 a Sub 17."
     }
   ],
   "bases": [],

@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.4.1' );
+define( 'MCUP_VERSION', '2.5.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -22,6 +22,7 @@ function mcup_activate() {
 	mcup_install_db();
 	mcup_crear_paginas();
 	mcup_migrar_240();
+	mcup_migrar_250();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -53,6 +54,35 @@ function mcup_migrar_240() {
 		mcup_put( 'config', 'torneo', $cfg );
 	}
 	update_option( 'mcup_mig_240', current_time( 'mysql' ), false );
+}
+
+/**
+ * 24-dic-2026: el club agregó el domingo 17; el torneo va del jueves 14 al domingo 17 de enero de 2027.
+ * Solo cambia los días si siguen siendo los tres originales, y el aviso inicial si nadie lo editó.
+ */
+function mcup_migrar_250() {
+	if ( get_option( 'mcup_mig_250' ) ) {
+		return;
+	}
+	$viejos = array( '2027-01-14', '2027-01-15', '2027-01-16' );
+	$cfg    = mcup_get( 'config', 'torneo' );
+	if ( is_array( $cfg ) && array_values( (array) ( $cfg['dias'] ?? array() ) ) === $viejos ) {
+		$cfg['dias'] = array( '2027-01-14', '2027-01-15', '2027-01-16', '2027-01-17' );
+		if ( ! empty( $cfg['supuestos'] ) ) {
+			$cfg['supuestos'] = str_replace( 'no caben todos los partidos en 3 días', 'no cabían todos los partidos en 3 días; el 24-dic se agregó el domingo 17 (4 días), hay que volver a generar el fixture', $cfg['supuestos'] );
+		}
+		mcup_put( 'config', 'torneo', $cfg );
+	}
+	$viejo = 'La Copa de Verano Mineros Cup se juega el jueves 14, viernes 15 y sábado 16 de enero de 2027 en el Estadio Federico Schwager.';
+	foreach ( mcup_all( 'avisos' ) as $a ) {
+		if ( 0 === strpos( (string) ( $a['texto'] ?? '' ), $viejo ) ) {
+			$a['texto']  = str_replace( $viejo, 'La Copa de Verano Mineros Cup se juega del jueves 14 al domingo 17 de enero de 2027 (cuatro días) en el Estadio Federico Schwager.', $a['texto'] );
+			$a['titulo'] = 'Fechas confirmadas: 14 al 17 de enero';
+			$a['fecha']  = '2026-12-24';
+			mcup_put( 'avisos', $a['id'], $a );
+		}
+	}
+	update_option( 'mcup_mig_250', current_time( 'mysql' ), false );
 }
 
 function mcup_crear_paginas() {

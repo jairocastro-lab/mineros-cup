@@ -59,7 +59,7 @@ Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del t
 
 == Cambios ==
 2.6.0: nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.
-2.5.2: la cuota pasa a $20.000 por niño (configuración y presupuesto se actualizan solos si decían $15.000).
+2.5.2: la cuota pasa a $20.000 por niño y los kinesiólogos a 1 en la mañana y 1 en la tarde (8 turnos) (configuración y presupuesto se actualizan solos si decían $15.000).
 2.5.1: la intranet ocupa siempre toda la ventana aunque el tema u otro plugin agregue estilos o contenido antes; los montos grandes caben en sus tarjetas; el presupuesto y la configuración se ponen al día con 4 días y 792 niños, sin tocar lo que el club ya editó.
 2.5.0: el torneo pasa a 4 días, del jueves 14 al domingo 17 de enero de 2027 (se actualiza la configuración y el aviso de fechas al actualizar).
 2.4.1: la intranet se abre a pantalla completa en cualquier página que tenga [mineros_cup_intranet], también si se armó con Elementor; en el editor de Elementor muestra un aviso en vez de tomar la página; los plugins de caché no la guardan.

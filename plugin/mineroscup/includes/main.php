@@ -176,7 +176,7 @@ function mcup_mig_campos( $doc, $viejo, $nuevo, $solo = null ) {
 	return array( 'doc' => $doc, 'cambio' => $cambio, 'saltados' => $saltados );
 }
 
-/** 2.5.2: Jairo dejó la cuota en $20.000 por niño (24-dic). Solo cambia lo que todavía dice $15.000. */
+/** 2.5.2: Jairo dejó la cuota en $20.000 por niño y los kinesiólogos en 1 + 1 por día (24-dic). Solo cambia lo que sigue con el valor anterior. */
 function mcup_migrar_252() {
 	if ( get_option( 'mcup_mig_252' ) ) {
 		return;
@@ -204,6 +204,13 @@ function mcup_migrar_252() {
 			unset( $d['id'] );
 			mcup_put( 'presupuesto', $id, $d );
 		}
+	}
+	// Kinesiólogos: 1 en la mañana y 1 en la tarde (Jairo, 24-dic) = 2 turnos × 4 días.
+	$k = mcup_get( 'presupuesto', 'pg07' );
+	if ( is_array( $k ) && 12 === (int) ( $k['cant'] ?? 0 ) && 0 === strpos( (string) ( $k['nota'] ?? '' ), '1 en la mañana y 2 en la tarde' ) ) {
+		$k['cant'] = 8;
+		$k['nota'] = '1 en la mañana y 1 en la tarde = 2 turnos por día × 4 días';
+		mcup_put( 'presupuesto', 'pg07', $k );
 	}
 	update_option( 'mcup_mig_252', current_time( 'mysql' ), false );
 }

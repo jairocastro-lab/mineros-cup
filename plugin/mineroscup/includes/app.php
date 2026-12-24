@@ -39,6 +39,11 @@ function mcup_servir_intranet() {
 	$sitio = get_option( 'mcup_page_id' ) ? get_permalink( get_option( 'mcup_page_id' ) ) : home_url( '/' );
 	$bar   = '<div class="mcup-userbar">' . esc_html( $u->display_name ) . ' · <a href="' . esc_url( $sitio ) . '" target="_top">Ver sitio del torneo</a> · <a href="' . esc_url( wp_logout_url( $sitio ) ) . '" target="_top">Salir</a></div>';
 	$html = preg_replace( '/<body([^>]*)>/', '<body$1>' . $bar, $html, 1 );
+	// Si el tema u otro plugin ya imprimió algo (estilos, avisos), se descarta: la intranet es una página
+	// propia y cualquier cosa antes del <!DOCTYPE> la deja en modo antiguo y angosta.
+	while ( ob_get_level() > 0 ) {
+		ob_end_clean();
+	}
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
 	header( 'X-Frame-Options: SAMEORIGIN' );

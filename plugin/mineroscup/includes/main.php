@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.5.0' );
+define( 'MCUP_VERSION', '2.5.1' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -23,6 +23,7 @@ function mcup_activate() {
 	mcup_crear_paginas();
 	mcup_migrar_240();
 	mcup_migrar_250();
+	mcup_migrar_251();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -83,6 +84,94 @@ function mcup_migrar_250() {
 		}
 	}
 	update_option( 'mcup_mig_250', current_time( 'mysql' ), false );
+}
+
+/**
+ * 2.5.1: pone al día el presupuesto y la configuración con 4 días y 792 niños (lo mismo que la
+ * intranet del torneo). Solo cambia lo que sigue igual que la semilla anterior: si el club ya
+ * editó un ítem o un campo en WordPress, se deja como está. Los ítems nuevos se agregan si faltan.
+ * Los valores vienen de data/semilla.json (nuevos) y data/anterior-251.json (antiguos), que no van al repo.
+ */
+function mcup_migrar_251() {
+	if ( get_option( 'mcup_mig_251' ) ) {
+		return;
+	}
+	$nuevo = json_decode( (string) @file_get_contents( MCUP_DIR . 'data/semilla.json' ), true ); // phpcs:ignore
+	$viejo = json_decode( (string) @file_get_contents( MCUP_DIR . 'data/anterior-251.json' ), true ); // phpcs:ignore
+	if ( ! is_array( $nuevo ) || ! is_array( $viejo ) ) {
+		update_option( 'mcup_mig_251', 'sin datos', false );
+		return;
+	}
+	$hecho = array( 'actualizados' => 0, 'agregados' => 0, 'editados_por_el_club' => array() );
+	foreach ( (array) ( $nuevo['presupuesto'] ?? array() ) as $id => $n ) {
+		$id  = (string) $id;
+		$cur = mcup_get( 'presupuesto', $id );
+		$v   = $viejo['presupuesto'][ $id ] ?? null;
+		if ( null === $cur ) {
+			if ( null === $v ) { // ítem nuevo (no se agrega de vuelta uno que el club borró)
+				mcup_put( 'presupuesto', $id, $n );
+				$hecho['agregados']++;
+			}
+			continue;
+		}
+		if ( ! is_array( $v ) ) {
+			continue;
+		}
+		$r = mcup_mig_campos( $cur, $v, $n );
+		if ( $r['saltados'] ) { // el club cambió algo de este ítem: se deja entero como está
+			$hecho['editados_por_el_club'][] = $id;
+		} elseif ( $r['cambio'] ) {
+			mcup_put( 'presupuesto', $id, $r['doc'] );
+			$hecho['actualizados']++;
+		}
+	}
+	$cfg = mcup_get( 'config', 'torneo' );
+	$vt  = $viejo['torneo'] ?? null;
+	$nt  = $nuevo['config']['torneo'] ?? null;
+	if ( is_array( $cfg ) && is_array( $vt ) && is_array( $nt ) ) {
+		$cambio = false;
+		// el texto de supuestos pudo quedar como la semilla o como lo dejó la migración 2.5.0
+		$sup_viejos = array( (string) ( $vt['supuestos'] ?? '' ), str_replace( 'no caben todos los partidos en 3 días', 'no cabían todos los partidos en 3 días; el 24-dic se agregó el domingo 17 (4 días), hay que volver a generar el fixture', (string) ( $vt['supuestos'] ?? '' ) ) );
+		if ( isset( $cfg['supuestos'] ) && in_array( $cfg['supuestos'], $sup_viejos, true ) && ! empty( $nt['supuestos'] ) ) {
+			$cfg['supuestos'] = $nt['supuestos'];
+			$cambio           = true;
+		}
+		foreach ( (array) ( $cfg['cats'] ?? array() ) as $i => $c ) {
+			$cid = $c['id'] ?? '';
+			$vc  = current( array_filter( (array) ( $vt['cats'] ?? array() ), function ( $x ) use ( $cid ) { return ( $x['id'] ?? '' ) === $cid; } ) );
+			$nc  = current( array_filter( (array) ( $nt['cats'] ?? array() ), function ( $x ) use ( $cid ) { return ( $x['id'] ?? '' ) === $cid; } ) );
+			if ( ! $vc || ! $nc ) {
+				continue;
+			}
+			$r = mcup_mig_campos( $c, $vc, $nc, array( 'sistema', 'canchas', 'cancha' ) );
+			if ( $r['cambio'] ) {
+				$cfg['cats'][ $i ] = $r['doc'];
+				$cambio            = true;
+			}
+		}
+		if ( $cambio ) {
+			mcup_put( 'config', 'torneo', $cfg );
+		}
+	}
+	update_option( 'mcup_mig_251', wp_json_encode( $hecho ), false );
+}
+
+/** Copia a $doc los campos que cambian de $viejo a $nuevo, solo si $doc todavía tiene el valor viejo. */
+function mcup_mig_campos( $doc, $viejo, $nuevo, $solo = null ) {
+	$cambio   = false;
+	$saltados = false;
+	foreach ( $nuevo as $f => $val ) {
+		if ( 'id' === $f || ( $solo && ! in_array( $f, $solo, true ) ) || ( $viejo[ $f ] ?? null ) === $val ) {
+			continue;
+		}
+		if ( ( $doc[ $f ] ?? null ) == ( $viejo[ $f ] ?? null ) ) { // phpcs:ignore -- 2232 y "2232" valen igual
+			$doc[ $f ] = $val;
+			$cambio    = true;
+		} elseif ( ( $doc[ $f ] ?? null ) != $val ) { // phpcs:ignore
+			$saltados = true;
+		}
+	}
+	return array( 'doc' => $doc, 'cambio' => $cambio, 'saltados' => $saltados );
 }
 
 function mcup_crear_paginas() {

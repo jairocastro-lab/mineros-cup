@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Copa de Verano Mineros Cup</title>
+<title>Mineros Summer Cup 2027</title>
 <meta name="claude:search" content="Sitio público de un torneo de verano de escuelas de fútbol infantil y juvenil. Muestra una cuenta regresiva, el contacto, el fixture por día y categoría, resultados con tablas de posiciones, avisos, categorías, bases descargables y la sede. Diseño negro y oro con el escudo del torneo sobre un estadio de noche.">
-<meta name="description" content="Copa de Verano Mineros Cup: torneo de escuelas de fútbol, 14, 15 y 16 de enero de 2027 en el Estadio Federico Schwager. Fixture, resultados, avisos y bases.">
-<link rel="icon" href="escudo.svg" type="image/svg+xml">
+<meta name="description" content="Mineros Summer Cup 2027: torneo de escuelas de fútbol, del 14 al 17 de enero de 2027 en el Estadio Federico Schwager. Fixture, resultados, avisos y bases.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: afiche oficial del torneo, sobrio y potente, legible para familias
-   IDEA la identidad gráfica Mineros Cup (escudo minero, negro carbón y oro) llevada a la web
+   IDEA la identidad gráfica Mineros Summer Cup (logo oficial 2027 con casco minero; colores del sitio sin cambio) llevada a la web
    PICTURE el escudo del torneo sobre el estadio de noche con los focos encendidos
    COLOUR negro carbón dominante, oro #F5B82E de acento, blanco; verde cancha solo en la escena
    TYPE Anton para titulares y cifras, Inter para texto (igual que los logos y afiches)
@@ -31,9 +31,10 @@ a{color:var(--ord)}
 .wrap{max-width:1240px;margin:0 auto}
 nav{position:sticky;top:0;z-index:5;background:#0f0f0f;color:#fff;border-bottom:3px solid var(--or)}
 nav .wrap{display:flex;align-items:center;gap:6px;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none}
-nav .logo{font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:1px;color:#fff;margin-right:auto;padding:10px 12px 10px 0;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none}nav .logo svg{width:28px;height:32px;flex:none}nav .logo span{color:var(--or)}
+nav .logo{font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:1px;color:#fff;margin-right:auto;padding:10px 12px 10px 0;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none}nav .logo img{width:auto;height:40px;flex:none;display:block}nav .logo span{color:var(--or)}
 nav a{color:inherit;text-decoration:none;padding:14px 10px;white-space:nowrap;font-weight:600;font-size:15px}
 nav a:hover,nav a:focus-visible{color:var(--or)}
+nav .wrap>*{flex:none}
 .hero{background:#111;color:#fff;padding:0}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
 .hero .txt{padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(28px,4vw,48px)}
@@ -88,20 +89,29 @@ footer{background:#0f0f0f;color:#d6d6d6;font-size:14px;border-top:3px solid var(
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{min-height:260px;order:-1}.sede{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}.match{grid-template-columns:4.2em minmax(0,1fr) auto}.match .h{font-size:20px}.scene{min-height:200px}}
+/* portada con foto */
+.hero-foto{position:relative;overflow:hidden;background:#07100b;isolation:isolate}
+.hero-foto .foto{position:absolute;inset:0;z-index:-1;display:block}
+.hero-foto .foto img{width:100%;height:100%;object-fit:cover;object-position:70% 50%;display:block}
+.hero-foto .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,8,.92) 0%,rgba(5,12,8,.78) 28%,rgba(5,12,8,.25) 48%,rgba(5,12,8,0) 62%),linear-gradient(0deg,rgba(5,12,8,.55),rgba(5,12,8,0) 30%)}
+.hero-foto .wrap{grid-template-columns:minmax(0,1fr);min-height:clamp(480px,44vw,760px);align-items:center}
+.hero-foto .txt{max-width:min(620px,46%)}
+.hero-foto h1,.hero-foto .when,.hero-foto .where{text-shadow:0 2px 14px rgba(0,0,0,.5)}
+@media(max-width:900px){.hero-foto .foto{position:relative;inset:auto;z-index:0;aspect-ratio:1131/831;max-height:70vh}.hero-foto .foto img{object-position:50% 40%}.hero-foto .foto::after{background:linear-gradient(0deg,#07100b 0%,rgba(7,16,11,0) 35%)}.hero-foto .wrap{min-height:0}.hero-foto .txt{max-width:none;padding-top:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#sun{animation:none!important}}
 @keyframes rise{from{transform:translateY(18px)}to{transform:translateY(0)}}
 </style>
 </head>
 <body>
 <nav aria-label="Secciones"><div class="wrap">
-  <a class="logo" href="#inicio"><svg aria-hidden="true" viewBox="0 0 400 460"><path d="M200 12 L382 62 L382 232 C382 350 292 420 200 450 C108 420 18 350 18 232 L18 62 Z" fill="#141414" stroke="#F5B82E" stroke-width="8"/><path d="M200 34 L362 78 L362 232 C362 336 282 398 200 426 C118 398 38 336 38 232 L38 78 Z" fill="none" stroke="#3A3A3A" stroke-width="2"/><g stroke="#F5B82E" stroke-width="5" stroke-linecap="round"><line x1="200" y1="88" x2="200" y2="62"/><line x1="170" y1="96" x2="156" y2="74"/><line x1="230" y1="96" x2="244" y2="74"/><line x1="146" y1="114" x2="124" y2="100"/><line x1="254" y1="114" x2="276" y2="100"/></g><path d="M118 196 A82 82 0 0 1 282 196 Z" fill="#F5B82E"/><rect x="96" y="194" width="208" height="16" rx="8" fill="#F5B82E"/><circle cx="200" cy="150" r="20" fill="#FFFFFF" stroke="#141414" stroke-width="5"/><text x="200" y="292" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#FFFFFF" letter-spacing="2">MINEROS</text><text x="200" y="350" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="52" fill="#F5B82E" letter-spacing="14">CUP</text><text x="200" y="390" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="16" fill="#B5B5B5" letter-spacing="4">LOTA · CORONEL</text></svg>Mineros <span>Cup</span></a>
+  <a class="logo" href="#inicio"><img src="escudo.svg" alt="" width="34" height="45">Mineros <span>Summer Cup</span></a>
   <a href="#fixture">Fixture</a><a href="#resultados">Resultados</a><a href="#avisos">Avisos</a><a href="#categorias">Categorías</a><a href="#bases">Bases</a><a href="#sede">Sede</a><a href="#contacto">Contacto</a>
 </div></nav>
 
-<header class="hero" id="inicio"><div class="wrap">
+<header class="hero hero-foto" id="inicio"><picture class="foto"><source media="(max-width:900px)" srcset="portada-movil.jpg"><img src="portada.jpg" alt="Niños jugando fútbol en el estadio con un balón gigante que lleva casco minero" fetchpriority="high"></picture><div class="wrap">
   <div class="txt">
-    <h1><small>Copa de Verano 2027</small>Mineros <span class="g">Cup</span></h1>
-    <p class="when" id="when">14, 15 y 16 de enero de 2027</p>
+    <h1><small>Torneo de verano 2027</small>Mineros <span class="g">Summer Cup</span></h1>
+    <p class="when" id="when">14, 15, 16 y 17 de enero de 2027</p>
     <p class="where" id="where">Estadio Federico Schwager · Torneo de escuelas de fútbol</p>
     <div id="count" class="count" aria-live="off">
       <div><b id="cd-d">–</b><span>días</span></div>
@@ -109,32 +119,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div><b id="cd-m">–</b><span>minutos</span></div>
       <div><b id="cd-s">–</b><span>segundos</span></div>
     </div>
-  </div>
-  <div class="scene">
-    <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0d"/><stop offset="1" stop-color="#2a2416"/></linearGradient>
-        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a3b"/><stop offset="1" stop-color="#17561f"/></linearGradient>
-        <g id="lamp"><rect x="-3" y="0" width="6" height="150" fill="#3b332c"/><rect x="-26" y="-22" width="52" height="26" rx="3" fill="#2a241f"/><g fill="#ffe9a8"><circle cx="-15" cy="-13" r="5"/><circle cx="0" cy="-13" r="5"/><circle cx="15" cy="-13" r="5"/><circle cx="-15" cy="-3" r="4"/><circle cx="0" cy="-3" r="4"/><circle cx="15" cy="-3" r="4"/></g></g>
-      </defs>
-      <rect width="640" height="400" fill="url(#sk)"/>
-      <g id="sun" style="animation:rise 1.6s ease-out both"><path d="M90 60 L-40 280 H220Z" fill="#F5B82E" opacity=".10"/><path d="M560 50 L430 280 H690Z" fill="#F5B82E" opacity=".10"/></g>
-      <path d="M0 210 Q120 170 240 200 T480 190 T640 205 V260 H0Z" fill="#1d1a14"/>
-      <use href="#lamp" x="90" y="70"/><use href="#lamp" x="560" y="60"/>
-      <path d="M0 230 H640 V275 H0Z" fill="#2a241f"/>
-      <g fill="#F5B82E" opacity=".9"><rect x="0" y="236" width="640" height="6"/></g>
-      <g id="crowd" fill="#3a3326"></g>
-      <path d="M-40 275 H680 L760 400 H-120Z" fill="url(#gr)"/>
-      <g fill="none" stroke="#e8f5e6" stroke-width="3" opacity=".9">
-        <path d="M-20 290 H660 L740 400 M-100 400 L-20 290"/>
-        <path d="M320 290 V400"/>
-        <ellipse cx="320" cy="345" rx="90" ry="26"/>
-        <path d="M180 290 L150 330 H490 L460 290"/>
-      </g>
-      <g><rect x="282" y="262" width="76" height="30" fill="none" stroke="#fff" stroke-width="4"/><path d="M282 262 L290 270 H350 L358 262" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>
-      <g transform="translate(250 372)"><ellipse cx="4" cy="12" rx="16" ry="4" fill="#1b5e24" opacity=".6"/><circle r="13" fill="#fff"/><path d="M0-6 L6-2 4 5 -4 5 -6-2Z" fill="#1d1a17"/></g>
-    </svg>
-    <svg class="crest" viewBox="0 0 400 460" role="img" aria-label="Escudo Mineros Cup"><path d="M200 12 L382 62 L382 232 C382 350 292 420 200 450 C108 420 18 350 18 232 L18 62 Z" fill="#141414" stroke="#F5B82E" stroke-width="8"/><path d="M200 34 L362 78 L362 232 C362 336 282 398 200 426 C118 398 38 336 38 232 L38 78 Z" fill="none" stroke="#3A3A3A" stroke-width="2"/><g stroke="#F5B82E" stroke-width="5" stroke-linecap="round"><line x1="200" y1="88" x2="200" y2="62"/><line x1="170" y1="96" x2="156" y2="74"/><line x1="230" y1="96" x2="244" y2="74"/><line x1="146" y1="114" x2="124" y2="100"/><line x1="254" y1="114" x2="276" y2="100"/></g><path d="M118 196 A82 82 0 0 1 282 196 Z" fill="#F5B82E"/><rect x="96" y="194" width="208" height="16" rx="8" fill="#F5B82E"/><circle cx="200" cy="150" r="20" fill="#FFFFFF" stroke="#141414" stroke-width="5"/><text x="200" y="292" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#FFFFFF" letter-spacing="2">MINEROS</text><text x="200" y="350" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="52" fill="#F5B82E" letter-spacing="14">CUP</text><text x="200" y="390" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="16" fill="#B5B5B5" letter-spacing="4">LOTA · CORONEL</text></svg>
   </div>
 </div></header>
 
@@ -159,7 +143,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band alt" id="categorias"><div class="wrap">
   <h2>Categorías</h2>
-  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>Categoría</th><th>Nacidos en</th><th>Modalidad</th><th>Cancha</th><th>Tiempo</th><th>Balón</th><th>Horario</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>Categoría</th><th>Nacidos en</th><th>Modalidad</th><th>Cancha</th><th>Tiempo</th><th>Balón</th><th>Formato</th><th>Horario</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section class="band" id="bases"><div class="wrap">
@@ -183,7 +167,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <span>Copa de Verano Mineros Cup · Enero 2027</span>
+  <span>Mineros Summer Cup 2027 · 14 al 17 de enero</span>
   <span>Organiza Club Deportes Lota Schwager</span>
 </div></footer>
 
@@ -200,7 +184,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let D=null,demo=false,selDay='todos',selCat='todas';
 
 /* crowd in the stands */
-{let s=7,g='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let x=4;x<640;x+=11){const y=248+r()*14;g+=`<circle cx="${x}" cy="${y}" r="${4+r()*2}"/>`}$('#crowd').innerHTML=g}
+
 
 function sample(){
   const esc12=['Escuela Azul','Escuela Roja','Escuela Verde','Escuela Amarilla','Escuela Blanca','Escuela Celeste'];
@@ -262,8 +246,8 @@ function rest(){
   $('#where').textContent=`${T.sede}, ${T.ciudad.split(',')[0]} · Torneo de escuelas de fútbol`;
   $('#s-name').textContent=T.sede;$('#s-city').textContent=T.ciudad;$('#org').textContent=T.organiza;
   const u=pd(D.actualizado);$('#upd').textContent=`Información actualizada el ${u.getDate()} de ${MN[u.getMonth()]} de ${u.getFullYear()}.`;
-  $('#facts').innerHTML=[[T.escuelas,'escuelas'],[D.categorias.length,'categorías, de '+D.categorias[0].nombre+' a '+D.categorias[D.categorias.length-1].nombre],[T.dias.length,'días de fútbol'],[(D.partidos||[]).length||'Por definir',(D.partidos||[]).length?'partidos':'cantidad de partidos']].map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('');
-  $('#ctable tbody').innerHTML=D.categorias.map(c=>`<tr><td data-l="Categoría"><strong>${esc(c.nombre)}</strong></td><td data-l="Nacidos en">${esc(c.nacidos)}</td><td data-l="Modalidad">${esc(c.sistema)}</td><td data-l="Cancha">${esc(c.cancha)}</td><td data-l="Tiempo">${esc(c.tiempo)}</td><td data-l="Balón">${esc(c.balon)}</td><td data-l="Horario">${esc(c.horario)}</td></tr>`).join('');
+  $('#facts').innerHTML=[[T.escuelas,'escuelas'],[D.categorias.length,'categorías, de '+D.categorias[0].nombre+' a '+D.categorias[D.categorias.length-1].nombre],[T.dias.length,'días de fútbol'],[(D.partidos||[]).length||T.partidosPlan||'Por definir',(D.partidos||[]).length||T.partidosPlan?'partidos':'cantidad de partidos']].map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('');
+  $('#ctable tbody').innerHTML=D.categorias.map(c=>`<tr><td data-l="Categoría"><strong>${esc(c.nombre)}</strong></td><td data-l="Nacidos en">${esc(c.nacidos)}</td><td data-l="Modalidad">${esc(c.sistema)}</td><td data-l="Cancha">${esc(c.cancha)}</td><td data-l="Tiempo">${esc(c.tiempo)}</td><td data-l="Balón">${esc(c.balon)}</td><td data-l="Formato">${esc(c.formato||'—')}${c.partidos?` <small>(${c.partidos} partidos)</small>`:''}</td><td data-l="Horario">${esc(c.horario)}${c.finales?`<br><small>${esc(c.finales)}</small>`:''}</td></tr>`).join('');
   const av=[...(D.avisos||[])].sort((a,b)=>b.fecha.localeCompare(a.fecha));
   $('#news').innerHTML=av.length?av.map(a=>{const d=pd(a.fecha);return`<article><time datetime="${esc(a.fecha)}">${d.getDate()} de ${MN[d.getMonth()]}</time><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p></article>`}).join(''):'<p>Sin avisos por ahora.</p>';
   const C=D.contacto||{};const cl=[];

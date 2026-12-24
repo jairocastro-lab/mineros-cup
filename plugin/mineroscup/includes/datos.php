@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_COLS', array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'presupuesto', 'tareas', 'premios', 'contactos', 'correos', 'documentos', 'informes' ) );
+define( 'MCUP_COLS', array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'presupuesto', 'tareas', 'premios', 'contactos', 'correos', 'documentos', 'informes', 'consultas' ) );
 
 function mcup_table() {
 	global $wpdb;
@@ -113,15 +113,20 @@ function mcup_mi_escuela( $user_id = 0 ) {
 function mcup_reglas() {
 	return array(
 		'admin'         => array( 'r' => array_merge( MCUP_COLS, array( 'accesos' ) ), 'w' => array_merge( MCUP_COLS, array( 'accesos', 'config' ) ) ),
-		'carga'         => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos' ) ),
-		'inscripciones' => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'documentos' ) ),
+		'carga'         => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos', 'consultas' ) ),
+		'inscripciones' => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'documentos', 'consultas' ) ),
 		'planillero'    => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios' ), 'w' => array( 'partidos', 'premios' ) ),
-		'escuela'       => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores' ) ),
+		'escuela'       => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'consultas' ) ),
 		'visitante'     => array( 'r' => array( 'escuelas', 'equipos', 'partidos', 'avisos', 'premios' ), 'w' => array() ),
 	);
 }
 
 function mcup_puede( $rol, $col, $modo ) {
+	// Organización (no administrador ni escuela): lo que el administrador le dio por sección (2.8.0).
+	if ( ! in_array( $rol, array( 'admin', 'escuela', '' ), true ) && function_exists( 'mcup_reglas_de' ) ) {
+		$p = mcup_reglas_de();
+		return isset( $p[ $modo ] ) && in_array( $col, $p[ $modo ], true );
+	}
 	$r = mcup_reglas();
 	return isset( $r[ $rol ] ) && in_array( $col, $r[ $rol ][ $modo ], true );
 }
@@ -142,12 +147,18 @@ function mcup_leer( $rol, $col ) {
 		return mcup_accesos_lista();
 	}
 	$docs = mcup_all( $col );
-	if ( in_array( $rol, array( 'admin', 'carga', 'inscripciones' ), true ) ) {
-		if ( 'documentos' === $col ) {
-			foreach ( $docs as &$d ) {
+	// Datos completos (con datos personales y archivos) solo para quien puede editar esa sección.
+	if ( 'admin' === $rol || ( 'escuela' !== $rol && ( mcup_puede( $rol, $col, 'w' ) || 'consultas' === $col ) ) ) {
+		foreach ( $docs as &$d ) {
+			if ( 'documentos' === $col ) {
 				$d = mcup_doc_url( $d );
+			} elseif ( 'equipos' === $col ) {
+				$d = mcup_equipo_urls( $d );
+			} elseif ( 'escuelas' === $col ) {
+				$d = mcup_doc_reg_urls( $d );
 			}
 		}
+		unset( $d );
 		return $docs;
 	}
 	$mia     = 'escuela' === $rol ? mcup_mi_escuela() : '';
@@ -175,7 +186,7 @@ function mcup_leer( $rol, $col ) {
 				break;
 			case 'equipos':
 				if ( $mia && isset( $d['escuela'] ) && $d['escuela'] === $mia ) {
-					$out[] = $d;
+					$out[] = mcup_equipo_urls( $d );
 				} else {
 					$x = mcup_solo( $d, array( 'escuela', 'cat', 'nombre', 'grupo' ) );
 					if ( empty( $x['nombre'] ) && isset( $d['escuela'], $escNom[ $d['escuela'] ] ) ) {
@@ -191,6 +202,11 @@ function mcup_leer( $rol, $col ) {
 					}
 				} else {
 					$out[] = mcup_solo( $d, array( 'equipo', 'nombre', 'numero' ) );
+				}
+				break;
+			case 'consultas':
+				if ( $mia && ( $d['escuela'] ?? '' ) === $mia ) {
+					$out[] = $d;
 				}
 				break;
 			case 'documentos':
@@ -212,7 +228,7 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 		return new WP_Error( 'mcup_forbidden', 'Tu rol no puede cambiar esto.', array( 'status' => 403 ) );
 	}
 	$prev = mcup_get( $col, $id );
-	if ( 'planillero' === $rol && 'partidos' === $col ) {
+	if ( 'planillero' === $rol && 'partidos' === $col && ! mcup_tiene_permisos_propios() ) {
 		if ( ! $prev ) {
 			return new WP_Error( 'mcup_forbidden', 'Solo puedes cargar resultados de partidos ya programados.', array( 'status' => 403 ) );
 		}
@@ -224,6 +240,12 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 		$prev['act'] = isset( $data['act'] ) ? $data['act'] : time() * 1000;
 		return $prev;
 	}
+	if ( 'consultas' === $col ) {
+		if ( 'escuela' === $rol && ! mcup_mi_escuela() ) {
+			return new WP_Error( 'mcup_forbidden', 'Tu cuenta aún no está asociada a una escuela.', array( 'status' => 403 ) );
+		}
+		return mcup_consulta_preparar( $rol, $id, $data, $prev );
+	}
 	if ( 'escuela' === $rol ) {
 		$mia = mcup_mi_escuela();
 		if ( ! $mia ) {
@@ -233,7 +255,7 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			if ( $id !== $mia ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes editar tu escuela.', array( 'status' => 403 ) );
 			}
-			foreach ( array( 'estado', 'pagado', 'nota' ) as $k ) {
+			foreach ( array( 'estado', 'pagado', 'nota', 'folio', 'origen', 'pagos' ) as $k ) {
 				if ( $prev && array_key_exists( $k, $prev ) ) {
 					$data[ $k ] = $prev[ $k ];
 				} else {
@@ -262,11 +284,35 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 				$misEq[] = $q['id'];
 			}
 		}
+		if ( in_array( $col, array( 'equipos', 'jugadores' ), true ) && ! mcup_nomina_abierta() ) {
+			return new WP_Error( 'mcup_forbidden', 'El plazo para cambiar la nómina terminó el ' . mcup_fecha_txt( mcup_nomina_hasta() ) . '. Para un cambio, escribe a la organización.', array( 'status' => 403 ) );
+		}
 		if ( 'equipos' === $col ) {
 			if ( ( $prev && ( $prev['escuela'] ?? '' ) !== $mia ) || ( $data['escuela'] ?? '' ) !== $mia ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes inscribir equipos de tu escuela.', array( 'status' => 403 ) );
 			}
 			$data['grupo'] = $prev['grupo'] ?? '';
+			if ( $prev ) {
+				$data['espera'] = ! empty( $prev['espera'] ); // solo la organización saca a un equipo de la lista de espera
+			} else {
+				$cfg  = mcup_get( 'config', 'torneo' );
+				$cupo = 0;
+				foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
+					if ( ( $c['id'] ?? '' ) === ( $data['cat'] ?? '' ) ) {
+						$cupo = (int) ( $c['equiposPlan'] ?? 0 );
+					}
+				}
+				$usados = mcup_cupos_usados();
+				$lleno  = 'libre' !== mcup_cupos_modo() && $cupo && (int) ( $usados[ $data['cat'] ?? '' ] ?? 0 ) >= $cupo;
+				if ( $lleno && 'cerrar' === mcup_cupos_modo() ) {
+					return new WP_Error( 'mcup_cupos', 'Los cupos de esa categoría ya están completos.', array( 'status' => 400 ) );
+				}
+				$data['espera'] = $lleno;
+			}
+			$data         = mcup_proteger_adultos( $data, $prev );
+			if ( is_wp_error( $data ) ) {
+				return $data;
+			}
 			return $data;
 		}
 		if ( 'jugadores' === $col ) {
@@ -276,19 +322,91 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			foreach ( array( 'pago', 'credencial' ) as $k ) {
 				$data[ $k ] = $prev[ $k ] ?? false;
 			}
-			return $data;
+			$err = mcup_validar_jugador( $id, $data );
+			return $err ? new WP_Error( 'mcup_forbidden', $err, array( 'status' => 400 ) ) : $data;
 		}
 	}
 	return $data;
 }
 
+/**
+ * Adultos responsables de un equipo: máximo MCUP_MAX_ADULTOS y la escuela no puede aprobar
+ * su propio certificado de inhabilidades (solo queda "Recibido" al subirlo).
+ */
+function mcup_proteger_adultos( $data, $prev ) {
+	$ad = isset( $data['adultos'] ) && is_array( $data['adultos'] ) ? array_values( $data['adultos'] ) : array();
+	if ( count( $ad ) > MCUP_MAX_ADULTOS ) {
+		return new WP_Error( 'mcup_forbidden', 'Máximo ' . MCUP_MAX_ADULTOS . ' adultos por equipo.', array( 'status' => 400 ) );
+	}
+	$antes = array();
+	foreach ( (array) ( $prev['adultos'] ?? array() ) as $a ) {
+		if ( ! empty( $a['rut'] ) ) {
+			$antes[ $a['rut'] ] = $a;
+		}
+	}
+	foreach ( $ad as $i => $a ) {
+		$old = isset( $a['rut'], $antes[ $a['rut'] ] ) ? ( $antes[ $a['rut'] ]['cert'] ?? array() ) : array();
+		$oe  = $old['estado'] ?? 'Falta';
+		$ne  = $a['cert']['estado'] ?? 'Falta';
+		if ( 'Aprobado' === $oe && ( $a['cert']['asset'] ?? '' ) === ( $old['asset'] ?? '' ) ) {
+			$ad[ $i ]['cert'] = $old;
+		} elseif ( in_array( $ne, array( 'Aprobado', 'Observado' ), true ) && $ne !== $oe ) {
+			$ad[ $i ]['cert']['estado'] = ! empty( $a['cert']['asset'] ) || ! empty( $a['cert']['url'] ) ? 'Recibido' : $oe;
+		}
+	}
+	if ( isset( $data['adultos'] ) ) {
+		$data['adultos'] = $ad;
+	}
+	return $data;
+}
+
+/** Reglas del jugador que la escuela no puede saltarse: edad, un solo equipo y máximo de la nómina. */
+function mcup_validar_jugador( $id, $data ) {
+	$cfg = mcup_get( 'config', 'torneo' );
+	$eq  = mcup_get( 'equipos', $data['equipo'] ?? '' );
+	$cat = null;
+	foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
+		if ( ( $c['id'] ?? '' ) === ( $eq['cat'] ?? '' ) ) {
+			$cat = $c;
+		}
+	}
+	$nom = $data['nombre'] ?? 'El jugador';
+	if ( $cat && ! empty( $data['nac'] ) ) {
+		$e = mcup_edad_error( $data['nac'], ! empty( $data['nina'] ), $cat, $cfg );
+		if ( $e ) {
+			return $nom . ' ' . $e;
+		}
+	}
+	$rk = strtoupper( preg_replace( '/[^0-9kK]/', '', (string) ( $data['rut'] ?? '' ) ) );
+	$ya = mcup_ruts_inscritos( $id );
+	if ( $rk && isset( $ya[ $rk ] ) ) {
+		return 'El RUT de ' . $nom . ' ya está inscrito en otro equipo. Cada jugador puede estar en una sola categoría.';
+	}
+	$max = (int) ( $cat['inscMax'] ?? 0 );
+	if ( $max && ! mcup_get( 'jugadores', $id ) ) {
+		$n = 0;
+		foreach ( mcup_all( 'jugadores' ) as $j ) {
+			if ( ( $j['equipo'] ?? '' ) === ( $data['equipo'] ?? '' ) ) {
+				$n++;
+			}
+		}
+		if ( $n >= $max ) {
+			return 'Este equipo ya tiene ' . $n . ' jugadores, el máximo de ' . ( $cat['nombre'] ?? 'la categoría' ) . '.';
+		}
+	}
+	return '';
+}
+
 function mcup_puede_borrar( $rol, $col, $id ) {
-	if ( ! mcup_puede( $rol, $col, 'w' ) || 'planillero' === $rol ) {
+	if ( ! mcup_puede( $rol, $col, 'w' ) || ( 'planillero' === $rol && ! mcup_tiene_permisos_propios() ) ) {
 		return false;
 	}
 	if ( 'escuela' === $rol ) {
 		$prev = mcup_get( $col, $id );
 		$mia  = mcup_mi_escuela();
+		if ( ! mcup_nomina_abierta() ) {
+			return false;
+		}
 		if ( 'equipos' === $col ) {
 			return $prev && ( $prev['escuela'] ?? '' ) === $mia;
 		}
@@ -330,7 +448,21 @@ function mcup_doc_url( $d ) {
 	return $d;
 }
 
+function mcup_equipo_urls( $q ) {
+	if ( isset( $q['adultos'] ) && is_array( $q['adultos'] ) ) {
+		foreach ( $q['adultos'] as $i => $a ) {
+			if ( ! empty( $a['cert']['asset'] ) ) {
+				$q['adultos'][ $i ]['cert']['url'] = mcup_file_url( $a['cert']['asset'] );
+			}
+		}
+	}
+	return $q;
+}
+
 function mcup_doc_reg_urls( $e ) {
+	if ( ! empty( $e['logo']['asset'] ) ) {
+		$e['logo']['url'] = mcup_file_url( $e['logo']['asset'] );
+	}
 	if ( isset( $e['reg'] ) && is_array( $e['reg'] ) ) {
 		foreach ( $e['reg'] as $k => $r ) {
 			if ( ! empty( $r['asset'] ) ) {
@@ -353,7 +485,7 @@ function mcup_puede_archivo( $fid ) {
 		}
 	}
 	$rol = mcup_rol();
-	if ( in_array( $rol, array( 'admin', 'carga', 'inscripciones' ), true ) ) {
+	if ( 'admin' === $rol || ( $rol && 'escuela' !== $rol && ( mcup_puede( $rol, 'escuelas', 'w' ) || mcup_puede( $rol, 'jugadores', 'w' ) || mcup_puede( $rol, 'documentos', 'w' ) ) ) ) {
 		return true;
 	}
 	if ( ! $rol ) {
@@ -368,10 +500,23 @@ function mcup_puede_archivo( $fid ) {
 		}
 	}
 	if ( 'escuela' === $rol ) {
-		$e = mcup_get( 'escuelas', mcup_mi_escuela() );
+		$mia = mcup_mi_escuela();
+		$e   = mcup_get( 'escuelas', $mia );
 		foreach ( (array) ( $e['reg'] ?? array() ) as $r ) {
 			if ( ( $r['asset'] ?? '' ) === $fid ) {
 				return true;
+			}
+		}
+		if ( ( $e['logo']['asset'] ?? '' ) === $fid ) {
+			return true;
+		}
+		foreach ( mcup_all( 'equipos' ) as $q ) {
+			if ( ( $q['escuela'] ?? '' ) === $mia ) {
+				foreach ( (array) ( $q['adultos'] ?? array() ) as $a ) {
+					if ( ( $a['cert']['asset'] ?? '' ) === $fid ) {
+						return true;
+					}
+				}
 			}
 		}
 	}
@@ -385,7 +530,7 @@ function mcup_servir_archivo() {
 	$fid = sanitize_key( wp_unslash( $_GET['mcup_file'] ) );
 	if ( ! mcup_puede_archivo( $fid ) ) {
 		status_header( is_user_logged_in() ? 403 : 401 );
-		wp_die( is_user_logged_in() ? 'No tienes permiso para ver este archivo.' : 'Inicia sesión para ver este archivo.', 'Mineros Cup', array( 'response' => is_user_logged_in() ? 403 : 401 ) );
+		wp_die( is_user_logged_in() ? 'No tienes permiso para ver este archivo.' : 'Inicia sesión para ver este archivo.', 'Mineros Summer Cup', array( 'response' => is_user_logged_in() ? 403 : 401 ) );
 	}
 	$meta = get_option( 'mcup_file_' . $fid );
 	$path = mcup_private_dir() . '/' . basename( $meta['file'] );
@@ -435,7 +580,7 @@ function mcup_rest_snapshot() {
 	}
 	return array(
 		'rev'  => (int) get_option( 'mcup_rev', 0 ),
-		'me'   => array( 'id' => (string) $u->ID, 'name' => $u->display_name, 'rol' => mcup_rol_label( $rol ), 'escuela' => mcup_mi_escuela() ),
+		'me'   => mcup_me_conf( $rol ),
 		'cfg'  => mcup_get( 'config', 'torneo' ),
 		'cols' => $cols,
 	);
@@ -465,12 +610,26 @@ function mcup_rest_put( WP_REST_Request $req ) {
 	if ( ! in_array( $col, MCUP_COLS, true ) ) {
 		return new WP_Error( 'mcup_bad', 'Colección desconocida.', array( 'status' => 400 ) );
 	}
+	$antes = 'consultas' === $col ? mcup_get( 'consultas', $id ) : null;
 	$data = mcup_preparar_escritura( $rol, $col, $id, $data );
 	if ( is_wp_error( $data ) ) {
 		return $data;
 	}
 	if ( 'documentos' === $col ) {
 		unset( $data['url'] );
+	}
+	if ( 'equipos' === $col && isset( $data['adultos'] ) && is_array( $data['adultos'] ) ) {
+		if ( count( $data['adultos'] ) > MCUP_MAX_ADULTOS ) {
+			return new WP_Error( 'mcup_bad', 'Máximo ' . MCUP_MAX_ADULTOS . ' adultos por equipo.', array( 'status' => 400 ) );
+		}
+		foreach ( $data['adultos'] as $k => $a ) {
+			if ( ! empty( $a['cert']['asset'] ) ) {
+				unset( $data['adultos'][ $k ]['cert']['url'] );
+			}
+		}
+	}
+	if ( 'escuelas' === $col && ! empty( $data['logo']['asset'] ) ) {
+		unset( $data['logo']['url'] );
 	}
 	if ( 'escuelas' === $col && isset( $data['reg'] ) && is_array( $data['reg'] ) ) {
 		foreach ( $data['reg'] as $k => $r ) {
@@ -480,6 +639,9 @@ function mcup_rest_put( WP_REST_Request $req ) {
 		}
 	}
 	mcup_put( $col, $id, $data );
+	if ( 'consultas' === $col ) {
+		mcup_consulta_despues( $antes, $data );
+	}
 	return array( 'ok' => true );
 }
 
@@ -521,7 +683,7 @@ function mcup_set_rol_por_label( $uid, $label ) {
 
 function mcup_rest_upload( WP_REST_Request $req ) {
 	$rol = mcup_rol();
-	if ( ! in_array( $rol, array( 'admin', 'carga', 'inscripciones', 'escuela' ), true ) ) {
+	if ( ! mcup_puede_subir( $rol ) ) {
 		return new WP_Error( 'mcup_forbidden', 'Tu rol no puede subir archivos.', array( 'status' => 403 ) );
 	}
 	$files = $req->get_file_params();

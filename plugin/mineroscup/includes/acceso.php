@@ -1,6 +1,6 @@
 <?php
 /**
- * Registro previo, aprobación y roles de la Mineros Cup.
+ * Registro previo, aprobación y roles de la Mineros Summer Cup.
  * Usa las cuentas de usuario de WordPress: quien se registra queda "Pendiente"
  * hasta que un administrador lo aprueba y le asigna un rol.
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Roles del torneo: clave => [nombre, descripción, permisos]. */
 function mcup_roles() {
 	return array(
-		'mcup_admin'         => array( 'Administrador Mineros Cup', 'Ve y edita todo, incluido presupuesto y correos. Aprueba registros y asigna roles.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_inscripciones', 'mcup_documentos', 'mcup_finanzas', 'mcup_aprobar' ) ),
+		'mcup_admin'         => array( 'Administrador Mineros Summer Cup', 'Ve y edita todo, incluido presupuesto y correos. Aprueba registros y asigna roles.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_inscripciones', 'mcup_documentos', 'mcup_finanzas', 'mcup_aprobar' ) ),
 		'mcup_carga'         => array( 'Carga de datos', 'Edita escuelas, equipos, fixture, avisos y documentos. No ve presupuesto.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_documentos' ) ),
 		'mcup_inscripciones' => array( 'Inscripciones', 'Revisa y aprueba inscripciones de equipos y jugadores y sus documentos.', array( 'mcup_ver', 'mcup_inscripciones', 'mcup_documentos' ) ),
 		'mcup_planillero'    => array( 'Planillero', 'Carga resultados y planillas de los partidos que tiene asignados.', array( 'mcup_ver', 'mcup_resultados' ) ),
@@ -29,7 +29,7 @@ function mcup_roles_solicitables() {
 }
 
 function mcup_install_roles() {
-	add_role( 'mcup_pendiente', 'Mineros Cup: pendiente', array( 'read' => false ) );
+	add_role( 'mcup_pendiente', 'Mineros Summer Cup: pendiente', array( 'read' => false ) );
 	foreach ( mcup_roles() as $key => $def ) {
 		remove_role( $key );
 		$caps = array( 'read' => true );
@@ -79,8 +79,11 @@ function mcup_registro_shortcode() {
 	ob_start();
 	?>
 	<div class="mcup mcup-form">
-		<h2>Registro Mineros Cup</h2>
-		<p>Pide acceso a la intranet del torneo. La organización aprueba cada solicitud antes de activarla.</p>
+		<h2>Acceso a la intranet</h2>
+		<p>Para la organización, el staff y los delegados de escuelas ya inscritas. Indica tu rol: la organización revisa cada solicitud y decide qué secciones de la intranet puedes ver y editar.</p>
+		<?php $insc = get_option( 'mcup_insc_page_url', '' ); if ( $insc && function_exists( 'mcup_insc_abiertas' ) && mcup_insc_abiertas() ) : ?>
+		<p class="mc-callout"><strong>¿Quieres inscribir a tu escuela?</strong> No necesitas este formulario: <a href="<?php echo esc_url( $insc ); ?>">usa la inscripción de escuelas</a>. Ahí registras equipos, jugadores y adultos, y la cuenta del encargado se crea sola.</p>
+		<?php endif; ?>
 		<?php echo $msg; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<form method="post" novalidate>
 			<?php wp_nonce_field( 'mcup_registro', 'mcup_nonce' ); ?>
@@ -89,10 +92,10 @@ function mcup_registro_shortcode() {
 			<p><label for="mcup_nombre">Nombre y apellido</label><input id="mcup_nombre" name="mcup_nombre" required value="<?php echo esc_attr( $vals['nombre'] ); ?>" autocomplete="name"></p>
 			<p><label for="mcup_correo">Correo</label><input id="mcup_correo" name="mcup_correo" type="email" required value="<?php echo esc_attr( $vals['correo'] ); ?>" autocomplete="email"></p>
 			<p><label for="mcup_telefono">Teléfono</label><input id="mcup_telefono" name="mcup_telefono" type="tel" value="<?php echo esc_attr( $vals['telefono'] ); ?>" autocomplete="tel"></p>
-			<p><label for="mcup_organizacion">Escuela de fútbol o cargo</label><input id="mcup_organizacion" name="mcup_organizacion" required value="<?php echo esc_attr( $vals['organizacion'] ); ?>"></p>
-			<p><label for="mcup_rol">Acceso que solicitas</label><select id="mcup_rol" name="mcup_rol"><?php echo $opts; // phpcs:ignore ?></select></p>
+			<p><label for="mcup_organizacion">Cargo o escuela (ej.: planillero, kinesióloga, Escuela Los Pumas)</label><input id="mcup_organizacion" name="mcup_organizacion" required value="<?php echo esc_attr( $vals['organizacion'] ); ?>"></p>
+			<p><label for="mcup_rol">Tu rol en el torneo</label><select id="mcup_rol" name="mcup_rol"><?php echo $opts; // phpcs:ignore ?></select><small class="mc-ayuda" id="mcup_rol_desc"></small></p><script>(function(){var d=<?php echo wp_json_encode( array_map( function ( $r ) { return $r[1]; }, mcup_roles_solicitables() ) ); ?>,s=document.getElementById("mcup_rol"),o=document.getElementById("mcup_rol_desc");function f(){o.textContent=d[s.value]||""}s.addEventListener("change",f);f()})();</script>
 			<p><label for="mcup_motivo">Comentario (opcional)</label><textarea id="mcup_motivo" name="mcup_motivo" rows="3"><?php echo esc_textarea( $vals['motivo'] ); ?></textarea></p>
-			<p class="mc-check"><label><input type="checkbox" name="mcup_acepto" value="1" required> Acepto que la organización use estos datos solo para gestionar la Copa de Verano Mineros Cup.</label></p>
+			<p class="mc-check"><label><input type="checkbox" name="mcup_acepto" value="1" required> Acepto que la organización use estos datos solo para gestionar la Mineros Summer Cup 2027.</label></p>
 			<p><button type="submit" class="mc-btn">Enviar solicitud</button></p>
 		</form>
 		<p>¿Ya tienes cuenta? <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>">Inicia sesión</a></p>
@@ -167,10 +170,11 @@ function mcup_procesar_registro() {
 	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
 
 	$roles = mcup_roles();
+	$intra = get_option( 'mcup_intranet_page_url', '' );
 	wp_mail(
-		get_option( 'admin_email' ),
-		'Mineros Cup: nueva solicitud de acceso',
-		sprintf( "%s (%s) pide acceso como %s.\nEscuela o cargo: %s\n\nRevisa y aprueba en: %s", $nombre, $correo, $roles[ $rol ][0], $org, admin_url( 'admin.php?page=mcup-accesos' ) )
+		array_values( array_unique( array_filter( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ), 'is_email' ) ) ),
+		'Mineros Summer Cup: nueva solicitud de acceso',
+		sprintf( "%s (%s) pide acceso como %s.\nCargo o escuela: %s\n\nRevísala, apruébala y elige qué puede ver y editar en la intranet, sección Accesos: %s", $nombre, $correo, $roles[ $rol ][0], $org, $intra ? $intra . '#accesos' : admin_url( 'admin.php?page=mcup-accesos' ) )
 	);
 	return true;
 }
@@ -180,26 +184,26 @@ function mcup_bloquear_pendientes( $user ) {
 	if ( $user instanceof WP_User ) {
 		$e = mcup_estado( $user->ID );
 		if ( 'pendiente' === $e ) {
-			return new WP_Error( 'mcup_pendiente', 'Tu cuenta de la Mineros Cup aún está pendiente de aprobación.' );
+			return new WP_Error( 'mcup_pendiente', 'Tu cuenta de la Mineros Summer Cup aún está pendiente de aprobación.' );
 		}
 		if ( 'rechazado' === $e ) {
-			return new WP_Error( 'mcup_rechazado', 'Tu solicitud de acceso a la Mineros Cup no fue aprobada.' );
+			return new WP_Error( 'mcup_rechazado', 'Tu solicitud de acceso a la Mineros Summer Cup no fue aprobada.' );
 		}
 	}
 	return $user;
 }
 add_filter( 'wp_authenticate_user', 'mcup_bloquear_pendientes' );
 
-/* ---------- Administrador: Mineros Cup > Accesos ---------- */
+/* ---------- Administrador: Mineros Summer Cup > Accesos ---------- */
 function mcup_accesos_menu() {
-	add_menu_page( 'Mineros Cup', 'Mineros Cup', 'mcup_ver', 'mcup', 'mcup_panel_admin', 'dashicons-awards', 26 );
+	add_menu_page( 'Mineros Summer Cup', 'Mineros Summer Cup', 'mcup_ver', 'mcup', 'mcup_panel_admin', 'dashicons-awards', 26 );
 	$pend = count( get_users( array( 'meta_key' => 'mcup_estado', 'meta_value' => 'pendiente', 'fields' => 'ID' ) ) );
 	add_submenu_page( 'mcup', 'Accesos', 'Accesos' . ( $pend ? ' <span class="awaiting-mod">' . $pend . '</span>' : '' ), 'mcup_aprobar', 'mcup-accesos', 'mcup_accesos_page' );
 }
 add_action( 'admin_menu', 'mcup_accesos_menu' );
 
 function mcup_panel_admin() {
-	echo '<div class="wrap"><h1>Mineros Cup</h1><p>Usa <strong>Accesos</strong> para aprobar registros. La intranet del torneo se muestra en la página donde pongas <code>[mineros_cup_intranet]</code>.</p></div>';
+	echo '<div class="wrap"><h1>Mineros Summer Cup</h1><p>Usa <strong>Accesos</strong> para aprobar registros. La intranet del torneo se muestra en la página donde pongas <code>[mineros_cup_intranet]</code>.</p></div>';
 }
 
 function mcup_accesos_acciones() {
@@ -207,50 +211,16 @@ function mcup_accesos_acciones() {
 		return '';
 	}
 	check_admin_referer( 'mcup_accesos' );
-	$uid    = absint( $_POST['mcup_uid'] ?? 0 );
-	$accion = sanitize_key( $_POST['mcup_accion'] );
-	$rol    = sanitize_key( $_POST['mcup_rol'] ?? '' );
-	$user   = get_userdata( $uid );
-	if ( ! $user || user_can( $user, 'administrator' ) ) {
-		return '<div class="notice notice-error"><p>No se puede cambiar ese usuario.</p></div>';
+	$r = mcup_acceso_aplicar(
+		absint( $_POST['mcup_uid'] ?? 0 ),
+		sanitize_key( $_POST['mcup_accion'] ),
+		sanitize_key( $_POST['mcup_rol'] ?? '' ),
+		sanitize_text_field( wp_unslash( $_POST['mcup_esc'] ?? '' ) )
+	);
+	if ( is_wp_error( $r ) ) {
+		return '<div class="notice notice-error"><p>' . esc_html( $r->get_error_message() ) . '</p></div>';
 	}
-	$roles = mcup_roles();
-	if ( 'aprobar' === $accion && isset( $roles[ $rol ] ) ) {
-		$was = mcup_estado( $uid );
-		$user->set_role( $rol );
-		if ( 'mcup_escuela' === $rol ) {
-			$eid = sanitize_text_field( wp_unslash( $_POST['mcup_esc'] ?? '' ) );
-			if ( '' === $eid || 'nueva' === $eid || ! mcup_get( 'escuelas', $eid ) ) {
-				$eid = 'es' . strtolower( wp_generate_password( 10, false ) );
-				mcup_put( 'escuelas', $eid, array(
-					'nombre'    => get_user_meta( $uid, 'mcup_organizacion', true ) ?: $user->display_name,
-					'encargado' => $user->display_name,
-					'telefono'  => get_user_meta( $uid, 'mcup_telefono', true ),
-					'email'     => $user->user_email,
-					'estado'    => 'Interesada',
-					'act'       => time() * 1000,
-				) );
-			}
-			update_user_meta( $uid, 'mcup_escuela_id', $eid );
-		}
-		update_user_meta( $uid, 'mcup_estado', 'activo' );
-		update_user_meta( $uid, 'mcup_aprobado_por', get_current_user_id() );
-		if ( 'activo' !== $was ) {
-			wp_new_user_notification( $uid, null, 'user' );
-		}
-		return '<div class="notice notice-success"><p>' . esc_html( $user->display_name ) . ' quedó como ' . esc_html( $roles[ $rol ][0] ) . '.' . ( 'activo' !== $was ? ' Le enviamos un correo para crear su contraseña.' : '' ) . '</p></div>';
-	}
-	if ( 'rechazar' === $accion ) {
-		$user->set_role( 'mcup_pendiente' );
-		update_user_meta( $uid, 'mcup_estado', 'rechazado' );
-		return '<div class="notice notice-warning"><p>Se rechazó la solicitud de ' . esc_html( $user->display_name ) . '.</p></div>';
-	}
-	if ( 'quitar' === $accion ) {
-		$user->set_role( 'mcup_pendiente' );
-		update_user_meta( $uid, 'mcup_estado', 'rechazado' );
-		return '<div class="notice notice-warning"><p>Se quitó el acceso a ' . esc_html( $user->display_name ) . '.</p></div>';
-	}
-	return '';
+	return '<div class="notice notice-success"><p>' . esc_html( $r['msg'] ) . ' Los permisos por sección se ajustan en la intranet, sección Accesos.</p></div>';
 }
 
 function mcup_accesos_page() {
@@ -268,7 +238,7 @@ function mcup_accesos_page() {
 		'activo'    => 'Personas con acceso',
 		'rechazado' => 'Rechazados o sin acceso',
 	);
-	echo '<div class="wrap"><h1>Mineros Cup: accesos</h1>' . $notice; // phpcs:ignore
+	echo '<div class="wrap"><h1>Mineros Summer Cup: accesos</h1>' . $notice; // phpcs:ignore
 	echo '<p>Página de registro: pon <code>[mineros_cup_registro]</code> en una página pública. Los roles:</p><ul style="list-style:disc;margin-left:20px">';
 	foreach ( $roles as $def ) {
 		echo '<li><strong>' . esc_html( $def[0] ) . '</strong>: ' . esc_html( $def[1] ) . '</li>';

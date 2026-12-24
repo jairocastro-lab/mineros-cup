@@ -1,28 +1,33 @@
 {
-  "actualizado": "2026-12-08",
+  "actualizado": "2026-12-24",
   "torneo": {
-    "nombre": "Copa de Verano Mineros Cup",
+    "nombre": "Mineros Summer Cup 2027",
     "inicio": "2027-01-14T09:00:00-03:00",
     "dias": [
       "2027-01-14",
       "2027-01-15",
-      "2027-01-16"
+      "2027-01-16",
+      "2027-01-17"
     ],
     "sede": "Estadio Federico Schwager",
     "ciudad": "Coronel, Región del Biobío",
     "organiza": "Club Deportes Lota Schwager",
-    "escuelas": 12
+    "escuelas": 12,
+    "partidosPlan": 64
   },
   "categorias": [
     {
       "id": "s9",
       "nombre": "Sub 9",
-      "nacidos": "2018 o después",
+      "nacidos": "2018 y 2019",
       "sistema": "Fútbol 7",
       "cancha": "Cuarto de cancha",
       "tiempo": "2 × 20 min",
       "balon": "N° 4",
-      "horario": "09:00 a 10:00 y 11:00 a 12:00"
+      "horario": "09:00 a 10:00 y 11:00 a 12:00",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "3er lugar y final: domingo 17 a las 11:00"
     },
     {
       "id": "s11",
@@ -32,27 +37,36 @@
       "cancha": "Cuarto de cancha",
       "tiempo": "2 × 20 min",
       "balon": "N° 4",
-      "horario": "11:00 a 12:00 y 13:00 a 14:00"
+      "horario": "11:00 a 12:00 y 13:00 a 14:00",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "Semifinales: sábado 16 · 3er lugar y final: domingo 17 a las 11:00"
     },
     {
       "id": "s13",
       "nombre": "Sub 13",
       "nacidos": "2014 o después",
       "sistema": "Fútbol 9",
-      "cancha": "Media cancha",
+      "cancha": "Mitad de cancha",
       "tiempo": "2 × 25 min",
       "balon": "N° 5",
-      "horario": "15:00 a 17:00"
+      "horario": "14:15 a 16:30",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "Semifinales: domingo 17 a las 13:00 · 3er lugar y final: domingo 17 a las 15:30"
     },
     {
       "id": "s15",
       "nombre": "Sub 15",
       "nacidos": "2012 o después",
-      "sistema": "Fútbol 9 u 11 (por definir)",
-      "cancha": "Media cancha",
+      "sistema": "Fútbol 11",
+      "cancha": "Cancha completa",
       "tiempo": "2 × 25 min",
       "balon": "N° 5",
-      "horario": "18:00 a 20:00"
+      "horario": "16:45 a 19:15",
+      "formato": "2 grupos de 3, 3er lugar y final",
+      "partidos": 8,
+      "finales": "3er lugar y final: domingo 17"
     },
     {
       "id": "s17",
@@ -62,21 +76,24 @@
       "cancha": "Cancha completa",
       "tiempo": "2 × 30 min",
       "balon": "N° 5",
-      "horario": "20:00 a 22:00 (por confirmar)"
+      "horario": "19:15 a 21:50",
+      "formato": "2 grupos de 3, 3er lugar y final",
+      "partidos": 8,
+      "finales": "3er lugar y final: domingo 17"
     }
   ],
   "equipos": [],
   "partidos": [],
   "avisos": [
     {
-      "fecha": "2026-12-08",
-      "titulo": "Fechas confirmadas",
-      "texto": "La Copa de Verano Mineros Cup se juega el jueves 14, viernes 15 y sábado 16 de enero de 2027 en el Estadio Federico Schwager. Participan 12 escuelas de fútbol en cinco categorías, de Sub 9 a Sub 17."
+      "fecha": "2026-12-24",
+      "titulo": "Fechas confirmadas: 14 al 17 de enero",
+      "texto": "La Mineros Summer Cup 2027 se juega del jueves 14 al domingo 17 de enero de 2027 (cuatro días) en el Estadio Federico Schwager. Participan 12 escuelas de fútbol en cinco categorías, de Sub 9 a Sub 17."
     }
   ],
   "bases": [],
   "contacto": {
-    "correo": "",
+    "correo": "torneo@lotaschwager.cl",
     "instagram": "",
     "whatsapp": ""
   }

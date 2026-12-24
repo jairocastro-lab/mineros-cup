@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Intranet Mineros Cup</title>
+<title>Intranet Mineros Summer Cup</title>
 <meta name="claude:search" content="Intranet de gestión para un torneo de verano de escuelas de fútbol infantil y juvenil. Se registran escuelas, equipos y jugadores por categoría, se genera el fixture por cancha y horario, se cargan resultados, tablas, goleadores y premios, y se controlan árbitros, staff, credenciales, avisos, correos, contactos, documentos, presupuesto y tareas. Genera informes y avisos sugeridos automáticamente. Panel claro con acentos verde cancha y barra lateral, parecido a un sistema de gestión de ligas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -89,21 +89,57 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 nav .brand{display:none}nav a{flex:none;padding:8px 12px}nav a .n{display:none}.hero{grid-template-columns:1fr}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar input,.bar select{width:100%}}
 @media(prefers-reduced-motion:no-preference){.dlg{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
+
+/* MCUP-2.3.0: ancho completo e identidad negro/oro, manteniendo el fondo claro */
+:root{--bg:#f6f4ef;--card:#fff;--ink:#141414;--mut:#5f5a50;--line:#e4dfd3;--g:#141414;--g2:#fff1c7;--y:#F5B82E;--ok:#1f7a45}
+main{max-width:none;padding:clamp(18px,2.4vw,40px) clamp(16px,3vw,48px)}
+nav{background:#fbfaf6;color:#141414;border-right:1px solid var(--line)}
+nav .brand{border-bottom:3px solid var(--y);color:#141414}
+nav a:hover{background:rgba(245,184,46,.18)}nav a.on{background:#141414;color:#F5B82E}
+.hero{background:#141414;color:#fff;border:0}.hero p{color:#e8e4da}.hero h1{color:#fff}
+.hero p.small[style]{color:var(--y)!important}
+.cdown div{background:var(--y);border:0}.cdown b{color:#141414}.cdown span{color:#141414}
+button.p{background:#141414;border-color:#141414;color:#fff}button.y{background:var(--y);border-color:var(--y)}
+.tag{background:#efeadf}.tag.ok{background:#dcf1e3;color:#14532d}
+.cred{border-color:#141414}.cred .h{background:#141414}.cred .num{color:#141414}
+.mcup-userbar{position:fixed;right:10px;bottom:10px;z-index:99;font:13px system-ui;background:#141414;color:#fff;border-radius:8px;padding:6px 10px;opacity:.92}
+.mcup-userbar a{color:#F5B82E}
+@media(max-width:860px){nav{background:#fbfaf6}}
+.ficha h3{margin:18px 0 8px}.ficha dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}.ficha dt{color:var(--mut)}.ficha dd{margin:0}
+.ficha .eqx{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.dlg.wide{width:min(980px,100%)}
+.adx{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.adx .fg{margin:8px 0}
+.cq-banner{display:flex;gap:16px;align-items:center;justify-content:space-between;border-left:6px solid var(--y);background:#fffaea}
+.cq-h{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.cq-msgs{display:grid;gap:8px;margin:8px 0}.cq-m{background:#f6f4ef;border-radius:10px;padding:10px 12px;max-width:80ch}.cq-m.org{background:#fff1c7;margin-left:auto}
+.cq-r textarea{min-height:70px}
+nav .brand .brand-logo{display:block;width:96px;height:auto;margin:6px auto 12px}
+.acc-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--line)}.acc-row:first-of-type{border-top:0}.acc-ed{background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.acc-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.acc-g2 label{display:flex;flex-direction:column;gap:4px;font-size:14px}.acc-perm td,.acc-perm th{text-align:center}.acc-perm td:first-child,.acc-perm th:first-child{text-align:left}.acc-perm input{width:20px;height:20px}tr.acc-open td{background:#fff}.acc-g2 label[hidden]{display:none}
+</style>
+<style id="mcup-ancho">
+/* MCUP-2.5.1: pantalla completa pase lo que pase con los estilos del sitio */
+html,html body{max-width:none!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;float:none!important}
+html body .app{width:100%!important;max-width:none!important;margin:0!important;position:static!important}
+html body .app>main{max-width:none!important;width:auto!important;margin:0!important}
+nav{scrollbar-width:thin}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kpi{container-type:inline-size}.kpi b{font-size:clamp(22px,16cqi,38px);white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="app">
-<nav id="nav"><div class="brand">Mineros Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
+<nav id="nav"><div class="brand"><img class="brand-logo" src="__LOGO__" alt="Logo Mineros Summer Cup 2027">Mineros Summer Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
 <main id="main"><p class="mut">Cargando la intranet…</p></main>
 </div>
 <div id="layer"></div>
 <script>window.MCUP=__MCUP__;</script><script src="__SHIM__"></script>
 <script>
 {
-const VIEWS=[['panel','Panel'],['informes','Informes'],['escuelas','Escuelas y equipos'],['registro','Registro de equipos'],['jugadores','Jugadores'],['fixture','Fixture y programación'],['resultados','Resultados y tablas'],['premios','Goleadores y premios'],['staff','Árbitros y staff'],['credenciales','Credenciales'],['avisos','Avisos'],['correos','Correos'],['contactos','Contactos'],['documentos','Documentos y bases'],['presupuesto','Presupuesto y proveedores'],['tareas','Tareas'],['accesos','Accesos'],['config','Configuración']];
-const COLS=['escuelas','equipos','jugadores','partidos','staff','avisos','presupuesto','tareas','premios','contactos','correos','documentos','informes','accesos'];
-const DEF_CFG={nombre:'Copa de Verano Mineros Cup',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:20000,pagoArbitro:20000,cats:[]};
+const VIEWS=[['panel','Panel'],['consultas','Consultas'],['informes','Informes'],['escuelas','Escuelas y equipos'],['registro','Registro de equipos'],['jugadores','Jugadores'],['fixture','Fixture y programación'],['resultados','Resultados y tablas'],['premios','Goleadores y premios'],['staff','Árbitros y staff'],['credenciales','Credenciales'],['avisos','Avisos'],['correos','Correos'],['contactos','Contactos'],['documentos','Documentos y bases'],['presupuesto','Presupuesto y proveedores'],['tareas','Tareas'],['accesos','Accesos'],['config','Configuración']];
+const COLS=['escuelas','equipos','jugadores','partidos','staff','avisos','presupuesto','tareas','premios','contactos','correos','documentos','informes','consultas','accesos'];
+const DEF_CFG={nombre:'Mineros Summer Cup 2027',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16','2027-01-17'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:20000,toleranciaNinas:1,pagoArbitro:20000,cats:[]};
 const S={cfg:{...DEF_CFG},loaded:false,offline:false};COLS.forEach(c=>S[c]=[]);
 let db=null,dl=null,view='panel',filt={};
 const $=s=>document.querySelector(s);
@@ -117,9 +153,14 @@ const fdia=s=>s?pd(s).toLocaleDateString('es-CL',{weekday:'short',day:'numeric',
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const cat=id=>S.cfg.cats.find(c=>c.id===id)||{id,nombre:id||'—'};
 const byId=(col,id)=>S[col].find(x=>x.id===id);
-function teamName(id){const e=byId('equipos',id);if(!e)return '—';const s=byId('escuelas',e.escuela);return e.nombre||(s?s.nombre:'Equipo')}
+function teamName(id){if(typeof id==='string'&&id[0]==='@')return id.slice(1);const e=byId('equipos',id);if(!e)return '—';const s=byId('escuelas',e.escuela);return e.nombre||(s?s.nombre:'Equipo')}
 function plName(id){const j=byId('jugadores',id);return j?j.nombre:'—'}
 const dur=c=>2*(+c.min||0)+(+c.desc||0);
+const REV=()=>['Administrador','Carga de datos','Inscripciones'].includes(ROLE);
+const ADR=['Entrenador o DT','Ayudante técnico','Delegado','Preparador físico','Kinesiólogo o paramédico'];
+const CEST={Falta:'b',Recibido:'w',Observado:'b',Aprobado:'ok'};
+function rutOk(r){r=String(r||'').replace(/[^0-9kK]/g,'').toUpperCase();if(r.length<2)return false;const dv=r.slice(-1),n=r.slice(0,-1);if(!/^\d+$/.test(n))return false;let s=0,m=2;for(let i=n.length-1;i>=0;i--){s+=+n[i]*m;m=m===7?2:m+1}let e=11-s%11;e=e===11?'0':e===10?'K':String(e);return e===dv}
+function adStats(q){const A=(q&&q.adultos)||[];return{n:A.length,ok:A.filter(a=>a.cert?.estado==='Aprobado').length,rec:A.filter(a=>a.cert?.estado==='Recibido').length,falta:A.filter(a=>!a.cert||!a.cert.estado||a.cert.estado==='Falta'||a.cert.estado==='Observado').length}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
 
 /* ---------- datos ---------- */
@@ -137,8 +178,8 @@ const eqOpts=()=>S.equipos.map(e=>[e.id,cat(e.cat).nombre+' · '+teamName(e.id)]
 const ROLES=['Árbitro','Planillero','Kinesiólogo','Trabajador','Promotor','Animación','Coordinación','Prensa','Otro'];
 const F={
 escuelas:{t:'escuela',f:[['nombre','Nombre de la escuela','text',1],['comuna','Comuna'],['encargado','Encargado o profesor'],['telefono','Teléfono','tel'],['email','Correo','email'],['carpeta','Carpeta de documentos de la escuela (enlace https)','url'],['estado','Estado','sel',0,['Interesada','Inscrita','Confirmada','Retirada']],['pagado','Monto pagado ($)','number'],['nota','Notas','area']]},
-equipos:{t:'equipo',f:[['escuela','Escuela','sel',1,escOpts],['cat','Categoría','sel',1,catOpts],['nombre','Nombre del equipo (si no, usa el de la escuela)'],['grupo','Grupo (A, B, …)'],['delegado','Delegado o DT'],['telefono','Teléfono delegado','tel'],['email','Correo delegado','email']]},
-jugadores:{t:'jugador',f:[['equipo','Equipo','sel',1,eqOpts],['nombre','Nombre completo','text',1],['rut','RUT'],['nac','Fecha de nacimiento','date'],['numero','N° camiseta','number'],['apoderado','Apoderado'],['telefono','Teléfono apoderado','tel'],['emailApod','Correo apoderado','email'],['autorizacion','Autorización del apoderado firmada','chk'],['ficha','Ficha médica / seguro','chk'],['pago','Cuota pagada','chk'],['credencial','Credencial entregada','chk'],['nota','Observaciones médicas o notas','area']]},
+equipos:{t:'equipo',f:[['escuela','Escuela','sel',1,escOpts],['cat','Categoría','sel',1,catOpts],['nombre','Nombre del equipo (si no, usa el de la escuela)'],['grupo','Grupo (A, B, …)'],['delegado','Delegado o DT'],['telefono','Teléfono delegado','tel'],['email','Correo delegado','email'],['espera','En lista de espera (sin cupo todavía)','chk']]},
+jugadores:{t:'jugador',f:[['equipo','Equipo','sel',1,eqOpts],['nombre','Nombre completo','text',1],['rut','RUT'],['nac','Fecha de nacimiento','date'],['nina','Niña (puede tener 1 año más que la categoría)','chk'],['numero','N° camiseta','number'],['apoderado','Apoderado'],['telefono','Teléfono apoderado','tel'],['emailApod','Correo apoderado','email'],['autorizacion','Autorización del apoderado firmada','chk'],['ficha','Ficha médica / seguro','chk'],['pago','Cuota pagada','chk'],['credencial','Credencial entregada','chk'],['nota','Observaciones médicas o notas','area']]},
 staff:{t:'persona del staff',f:[['nombre','Nombre','text',1],['rol','Rol','sel',1,ROLES],['telefono','Teléfono','tel'],['email','Correo','email'],['rut','RUT'],['pagoDia','Pago por día ($)','number'],['dias','Días que trabaja (separados por coma, ej: 14,15,16)'],['nota','Notas','area']]},
 avisos:{t:'aviso',f:[['titulo','Título','text',1],['para','Para','sel',0,()=>['Todos','Escuelas','Apoderados','Staff','Árbitros y planilleros',...S.cfg.cats.map(c=>c.nombre)]],['prio','Prioridad','sel',0,['Normal','Importante','Urgente']],['fecha','Fecha de publicación','date'],['texto','Mensaje','area',1]]},
 presupuesto:{t:'ítem',f:[['tipo','Tipo','sel',1,['Gasto','Ingreso']],['item','Ítem','text',1],['area','Área','sel',0,['Arbitraje y mesa','Personal','Salud','Premios','Alimentación e hidratación','Infraestructura','Difusión y prensa','Credenciales','Inscripciones','Publicidad y sponsors','Otros']],['cant','Cantidad','number'],['unit','Precio unitario ($)','number'],['iva','Precio neto, sumar IVA 19%','chk'],['sponsor','Lo cubre un sponsor','chk'],['estado','Estado','sel',0,['Por cotizar','Cotizado','Confirmado','Pagado']],['proveedor','Proveedor'],['contacto','Contacto proveedor'],['nota','Notas','area']]},
@@ -177,12 +218,18 @@ function stats(cid){const gol={},mvp={},fp={},gc={};S.equipos.filter(e=>e.cat===
   const so=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   return{gol:so(gol),mvp:so(mvp),fp:Object.entries(fp).sort((a,b)=>a[1]-b[1]),valla:Object.entries(gc).filter(x=>x[1].pj).sort((a,b)=>a[1].c/a[1].pj-b[1].c/b[1].pj)}}
 function budget(){let ing=0,gas=0,spon=0;for(const b of S.presupuesto){const v=(+b.cant||0)*(+b.unit||0)*(b.iva?1.19:1);if(b.tipo==='Ingreso')ing+=v;else{gas+=v;if(b.sponsor)spon+=v}}return{ing,gas,spon,club:gas-spon,saldo:ing-(gas-spon)}}
-function age(j){const c=cat(byId('equipos',j.equipo)?.cat);if(!j.nac||!c.anoDesde)return '';const y=+j.nac.slice(0,4);return y<+c.anoDesde?'Fuera de edad':''}
+/* MCUP-2.4.0: Sub N desde anoDesde (y hasta anoHasta si la categoría lo tiene); niñas con toleranciaNinas años más */
+function age(j){const c=cat(byId('equipos',j.equipo)?.cat);if(!j.nac||!c.anoDesde)return '';const y=+j.nac.slice(0,4),tol=j.nina?(+S.cfg.toleranciaNinas||0):0;return y<+c.anoDesde-tol||(c.anoHasta&&y>+c.anoHasta)?'Fuera de edad':''}
+function rutKey(r){return String(r||'').replace(/[^0-9kK]/g,'').toUpperCase()}
 function alerts(){const A=[];const add=(t,lvl='w',go)=>A.push({t,lvl,go});
   const sinAut=S.jugadores.filter(j=>!j.autorizacion).length;if(sinAut)add(`${sinAut} jugadores sin autorización firmada`,'w','jugadores');
+  const rr={};S.jugadores.forEach(j=>{const k=rutKey(j.rut);if(k)(rr[k]=rr[k]||[]).push(j)});const dup=Object.values(rr).filter(l=>l.length>1);if(dup.length)add(`${dup.length} jugadores inscritos en más de un equipo (${dup.slice(0,3).map(l=>l[0].nombre).join(', ')}${dup.length>3?'…':''})`,'b','jugadores');
   const fe=S.jugadores.filter(j=>age(j)).length;if(fe)add(`${fe} jugadores fuera del rango de edad de su categoría`,'b','jugadores');
   for(const e of S.equipos){const c=cat(e.cat),n=S.jugadores.filter(j=>j.equipo===e.id).length;if(c.inscMax&&n>c.inscMax)add(`${teamName(e.id)} (${c.nombre}) tiene ${n} inscritos, máximo ${c.inscMax}`,'b','jugadores');}
-  for(const c of S.cfg.cats){const n=S.equipos.filter(e=>e.cat===c.id).length;if(c.equiposPlan&&n<c.equiposPlan)add(`${c.nombre}: ${n} de ${c.equiposPlan} equipos inscritos`,'w','escuelas')}
+  for(const c of S.cfg.cats){const n=S.equipos.filter(e=>e.cat===c.id&&!e.espera).length;if(c.equiposPlan&&n<c.equiposPlan)add(`${c.nombre}: ${n} de ${c.equiposPlan} equipos inscritos`,'w','escuelas')}
+  const porRev=S.escuelas.filter(e=>e.estado==='Inscrita'&&e.origen).length;if(porRev)add(`${porRev} inscripciones en línea por revisar`,'b','escuelas');
+  const sinCert=S.equipos.reduce((s,q)=>s+adStats(q).falta,0),cRec=S.equipos.reduce((s,q)=>s+adStats(q).rec,0);if(sinCert)add(`${sinCert} adultos sin certificado de inhabilidades`,'w','registro');if(cRec)add(`${cRec} certificados de inhabilidades por revisar`,'w','escuelas');
+  for(const q of S.equipos){const n=(q.adultos||[]).length;if(n>3)add(`${teamName(q.id)} (${cat(q.cat).nombre}) tiene ${n} adultos, máximo 3`,'b','escuelas')}
   const sinH=S.partidos.filter(p=>!p.fecha).length;if(sinH)add(`${sinH} partidos sin fecha ni hora (no caben en los turnos configurados)`,'b','fixture');
   const sinA=S.partidos.filter(p=>p.fecha&&!p.arbitro).length;if(sinA)add(`${sinA} partidos sin árbitro asignado`,'w','fixture');
   const sinP=S.partidos.filter(p=>p.fecha&&!p.planillero).length;if(sinP)add(`${sinP} partidos sin planillero asignado`,'w','fixture');
@@ -201,22 +248,23 @@ V.panel=()=>{const ini=pd(S.cfg.dias[0]),hoy=pd(today());const dd=Math.round((in
   const jug=S.partidos.filter(p=>p.estado==='Finalizado').length;
   const prox=S.partidos.filter(p=>p.fecha&&p.estado!=='Finalizado').sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));const fp=prox[0]?.fecha;
   return `<div class="hero"><div><p class="small" style="margin:0 0 4px;font-weight:600;color:var(--g)">${esc(S.cfg.sede)} · ${S.cfg.dias.map(fdia).join(' · ')}</p><h1>${esc(S.cfg.nombre)}</h1></div><div class="cdown" id="cdown">${cdHTML()}</div></div>
+  ${isAdm()?accBanner():''}${allowed('consultas')?cqBanner():''}
   ${allowed('tareas')?taskPanel():''}
   <div class="kpis"><div class="kpi"><b>${S.escuelas.filter(e=>e.estado!=='Retirada').length}</b><span>escuelas</span></div><div class="kpi"><b>${S.equipos.length}</b><span>equipos en ${S.cfg.cats.length} categorías</span></div>
   <div class="kpi"><b>${S.jugadores.length}</b><span>jugadores, ${S.jugadores.filter(j=>j.autorizacion&&j.ficha).length} con papeles completos</span></div><div class="kpi"><b>${jug}/${S.partidos.length}</b><span>partidos jugados</span></div>
   ${isAdm()?`<div class="kpi"><b>${money(b.saldo)}</b><span>saldo proyectado</span></div>`:''}<div class="kpi"><b>${S.tareas.filter(t=>t.estado!=='Hecha').length}</b><span>tareas abiertas</span></div></div>
   <div class="grid2"><div class="card"><h3>Qué revisar</h3>${(A=A.filter(a=>allowed(a.go))).length?A.map(a=>`<div class="alert"><span class="dot ${a.lvl}"></span><a href="#${a.go}">${esc(a.t)}</a></div>`).join(''):'<div class="alert"><span class="dot ok"></span>Todo en orden por ahora.</div>'}</div>
   <div class="card"><h3>Próxima jornada${fp?' · '+fdia(fp):''}</h3>${fp?prox.filter(p=>p.fecha===fp).slice(0,10).map(matchRow).join(''):empty('Aún no hay partidos programados. Genera el fixture en <a href="#fixture">Fixture y programación</a>.')}</div></div>
-  <div class="card"><h3>Formato por categoría</h3><div class="scroll"><table><thead><tr><th>Categoría</th><th>Sistema</th><th>Cancha</th><th>Tiempos</th><th>Horario</th><th class="r">Equipos</th><th class="r">Partidos</th></tr></thead><tbody>${S.cfg.cats.map(c=>`<tr><td><b>${esc(c.nombre)}</b></td><td>${esc(c.sistema)}</td><td>${esc(c.cancha)}</td><td>${+c.min||0}' × 2</td><td>${esc(c.ventanas)}</td><td class="r">${S.equipos.filter(e=>e.cat===c.id).length}/${+c.equiposPlan||'?'}</td><td class="r">${S.partidos.filter(p=>p.cat===c.id).length}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Formato por categoría</h3><div class="scroll"><table><thead><tr><th>Categoría</th><th>Sistema</th><th>Cancha</th><th>Tiempos</th><th>Horario</th><th class="r">Equipos</th><th class="r">Partidos</th></tr></thead><tbody>${S.cfg.cats.map(c=>`<tr><td><b>${esc(c.nombre)}</b></td><td>${esc(c.sistema)}</td><td>${esc(c.cancha)}</td><td>${+c.min||0}' × 2</td><td>${esc(c.ventanas)}</td><td class="r">${S.equipos.filter(e=>e.cat===c.id&&!e.espera).length}/${+c.equiposPlan||'?'}</td><td class="r">${S.partidos.filter(p=>p.cat===c.id).length}</td></tr>`).join('')}</tbody></table></div>
   ${S.cfg.supuestos?`<p class="note"><b>Supuestos por confirmar:</b> ${esc(S.cfg.supuestos)}</p>`:''}</div>`};
 
 V.escuelas=()=>{const q=(filt.qe||'').toLowerCase();const L=S.escuelas.filter(e=>!q||(e.nombre+' '+e.comuna+' '+e.encargado).toLowerCase().includes(q)).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
-  return head('Escuelas y equipos','Cada escuela inscribe un equipo por categoría.',`<button class="p" data-new="escuelas">+ Escuela</button><button data-new="equipos">+ Equipo</button>`)+
+  return head('Escuelas y equipos','Cada escuela inscribe un equipo por categoría.',(ROLE==='Escuela'?'':`<button class="p" data-new="escuelas">+ Escuela</button>`)+`<button data-new="equipos">+ Equipo</button>`)+
   `<div class="bar"><input placeholder="Buscar escuela" data-f="qe" value="${esc(filt.qe||'')}"></div>`+
   (L.length?L.map(e=>{const eq=S.equipos.filter(x=>x.escuela===e.id);const nj=S.jugadores.filter(j=>eq.some(x=>x.id===j.equipo)).length;
-   return `<div class="card"><div class="top" style="margin:0 0 8px"><div><h3>${esc(e.nombre)} <span class="tag ${e.estado==='Retirada'?'b':e.estado==='Confirmada'?'':'w'}">${esc(e.estado||'Sin estado')}</span></h3><p class="small">${esc([e.comuna,e.encargado,e.telefono,e.email].filter(Boolean).join(' · '))}</p></div><div class="bar" style="margin:0"><button class="s" data-ed="escuelas:${esc(e.id)}">Editar</button><button class="s" data-new="equipos" data-pre="escuela:${esc(e.id)}">+ Equipo</button></div></div>
+   return `<div class="card"><div class="top" style="margin:0 0 8px"><div><h3>${esc(e.nombre)} <span class="tag ${e.estado==='Retirada'?'b':e.estado==='Confirmada'?'ok':'w'}">${esc(e.estado||'Sin estado')}</span>${e.folio?` <span class="tag">N° ${esc(e.folio)}</span>`:''}${e.origen&&e.estado==='Inscrita'?' <span class="tag w">En línea · por revisar</span>':''}</h3><p class="small">${esc([e.comuna,e.encargado,e.telefono,e.email].filter(Boolean).join(' · '))}</p></div><div class="bar" style="margin:0"><button class="s p" data-ficha="${esc(e.id)}">Ver ficha</button><button class="s" data-ed="escuelas:${esc(e.id)}">Editar</button><button class="s" data-new="equipos" data-pre="escuela:${esc(e.id)}">+ Equipo</button></div></div>
    <div class="small mut" style="margin-bottom:6px">${eq.length} equipos · ${nj} jugadores · pagado ${money(e.pagado)} de ${money(nj*S.cfg.cuota)}</div>
-   ${eq.length?`<div class="bar" style="margin:0">${eq.map(x=>`<button class="s" data-ed="equipos:${esc(x.id)}">${esc(cat(x.cat).nombre)}${x.grupo?' · Gr. '+esc(x.grupo):''} · ${S.jugadores.filter(j=>j.equipo===x.id).length} jug.</button>`).join('')}</div>`:''}</div>`}).join(''):`<div class="card">${empty('Todavía no hay escuelas registradas. Parte con “+ Escuela”.')}</div>`)};
+   ${eq.length?`<div class="bar" style="margin:0">${eq.map(x=>{const a=adStats(x);return `<span style="display:inline-flex;gap:0"><button class="s" data-ed="equipos:${esc(x.id)}" style="border-radius:8px 0 0 8px">${esc(cat(x.cat).nombre)}${x.grupo?' · Gr. '+esc(x.grupo):''} · ${S.jugadores.filter(j=>j.equipo===x.id).length} jug.${x.espera?' <span class="tag w">Lista de espera</span>':''}</button><button class="s" data-adul="${esc(x.id)}" style="border-radius:0 8px 8px 0;border-left:0" title="Adultos responsables y certificados de inhabilidades">${a.n}/3 adultos${a.n&&a.falta?' <span class="tag b">'+a.falta+' sin cert.</span>':''}</button></span>`}).join('')}</div>`:''}</div>`}).join(''):`<div class="card">${empty('Todavía no hay escuelas registradas. Parte con “+ Escuela”.')}</div>`)};
 
 V.jugadores=()=>{const q=(filt.qj||'').toLowerCase();const L=S.jugadores.filter(j=>{const e=byId('equipos',j.equipo);return(!filt.cj||e?.cat===filt.cj)&&(!filt.ej||j.equipo===filt.ej)&&(!q||(j.nombre+' '+j.rut).toLowerCase().includes(q))}).sort((a,b)=>teamName(a.equipo).localeCompare(teamName(b.equipo))||(+a.numero||99)-(+b.numero||99));
   const ok=v=>v?'<span class="tag">Sí</span>':'<span class="tag w">No</span>';
@@ -226,7 +274,7 @@ V.jugadores=()=>{const q=(filt.qj||'').toLowerCase();const L=S.jugadores.filter(
 
 V.fixture=()=>{const c=filt.cf||'';const L=S.partidos.filter(p=>!c||p.cat===c).sort((a,b)=>((a.fecha||'9')+(a.hora||'')+(a.cancha||'')).localeCompare((b.fecha||'9')+(b.hora||'')+(b.cancha||'')));
   const days=[...new Set(L.map(p=>p.fecha||''))];
-  return head('Fixture y programación','Genera el fixture por categoría, ajusta horarios y asigna árbitro y planillero.',`${isAdm()?'<button class="p" id="gen">Generar fixture</button><button data-pm="">+ Partido</button>':''}<button id="copyDay">Copiar programación de un día</button>${dl?'<button id="csvf">Descargar CSV</button>':''}`)+
+  return head('Fixture y programación','Genera el fixture por categoría, ajusta horarios y asigna árbitro y planillero.',`${canW('partidos')?'<button class="p" id="gen">Generar fixture</button><button id="genF">Generar fase final</button><button data-pm="">+ Partido</button>':''}<button id="copyDay">Copiar programación de un día</button>${dl?'<button id="csvf">Descargar CSV</button>':''}`)+
   `<p class="note">Cada partido ocupa ${'2 tiempos + descanso'} y luego un margen de ${+S.cfg.margen} min. Turnos y canchas por categoría se cambian en <a href="#config">Configuración</a>. Máximo ${+S.cfg.maxDia} partidos por equipo al día.</p>
   <div class="bar">${catSel('cf')}</div>`+(L.length?days.map(d=>`<div class="card"><h3>${d?fdia(d):'Sin fecha ni hora'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Hora</th><th>Cancha</th><th>Cat.</th><th>Partido</th><th>Árbitro</th><th>Planillero</th><th>Estado</th><th></th></tr></thead><tbody>${L.filter(p=>(p.fecha||'')===d).map(p=>`<tr><td class="time" style="font-size:18px">${esc(p.hora||'—')}</td><td>${esc(p.cancha)}</td><td>${esc(cat(p.cat).nombre)}${p.grupo?' · '+esc(p.grupo):''}</td><td><b>${esc(teamName(p.local))}</b> vs <b>${esc(teamName(p.visita))}</b><div class="small mut">${esc(p.fase)}</div></td><td>${p.arbitro?esc(byId('staff',p.arbitro)?.nombre):'<span class="tag w">Falta</span>'}</td><td>${p.planillero?esc(byId('staff',p.planillero)?.nombre):'<span class="tag w">Falta</span>'}</td><td><span class="tag ${p.estado==='Finalizado'?'':'w'}">${esc(p.estado)}</span>${p.estado==='Finalizado'?` ${+p.gl||0}–${+p.gv||0}`:''}</td><td><button class="s" data-pm="${esc(p.id)}">Abrir</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):`<div class="card">${empty('No hay partidos. Inscribe equipos y presiona “Generar fixture”.')}</div>`)};
 
@@ -278,7 +326,7 @@ V.tareas=()=>{const st=['Pendiente','En curso','Hecha'];const L0=S.tareas.filter
   `<div class="bar"><select data-f="tp"><option value="">Todas las prioridades</option>${PRIOS.map(p=>`<option ${filt.tp===p?'selected':''}>${p}</option>`).join('')}</select></div>
   <div class="cols">${st.map(s=>{const L=L0.filter(t=>(t.estado||'Pendiente')===s).sort(tSort);return `<div><h3 style="margin-bottom:10px">${s} <span class="mut">${L.length}</span></h3>${L.map(t=>tCard(t)).join('')||'<p class="mut small">Nada aquí.</p>'}</div>`}).join('')}</div>`};
 
-const CF=[['nombre','Nombre (Sub 9…)'],['sistema','Sistema'],['cancha','Tipo de cancha'],['canchas','Canchas (separadas por coma)'],['ventanas','Turnos (ej: 09:00-10:00, 11:00-12:00)'],['min','Min por tiempo','number'],['desc','Descanso (min)','number'],['inscMax','Máx. inscritos por equipo','number'],['equiposPlan','Equipos esperados','number'],['formato','Formato','sel',0,[['liga','Todos contra todos'],['grupos','Grupos + fase final']]],['grupos','N° de grupos','number'],['clasifican','Clasifican por grupo','number'],['anoDesde','Nacidos desde el año','number'],['balon','Balón N°','number']];
+const CF=[['nombre','Nombre (Sub 9…)'],['sistema','Sistema'],['cancha','Tipo de cancha'],['canchas','Canchas (separadas por coma)'],['ventanas','Turnos (ej: 09:00-10:00, 11:00-12:00)'],['min','Min por tiempo','number'],['desc','Descanso (min)','number'],['inscMax','Máx. inscritos por equipo','number'],['equiposPlan','Equipos esperados','number'],['formato','Formato','sel',0,[['liga','Todos contra todos'],['grupos','Grupos + fase final']]],['grupos','N° de grupos','number'],['clasifican','Clasifican por grupo','number'],['anoDesde','Nacidos desde el año','number'],['anoHasta','Nacidos hasta el año (vacío = sin tope)','number'],['balon','Balón N°','number'],['faseFinal','Horario de la fase final (ej: Semifinal 2027-01-17 13:00; 3er lugar 2027-01-17 15:30; Final 2027-01-17 15:30)']];
 V.config=()=>{const c=S.cfg;return head('Configuración','Cambia aquí formato, turnos y canchas cuando se resuelvan las dudas.')+
   `<form class="card" id="cfgF"><h3>Torneo</h3><div class="fg"><label>Nombre<input id="c_nombre" value="${esc(c.nombre)}"></label><label>Sede<input id="c_sede" value="${esc(c.sede)}"></label><label>Días (AAAA-MM-DD, separados por coma)<input id="c_dias" value="${esc(c.dias.join(', '))}"></label>
   <label>Margen entre partidos (min)<input id="c_margen" type="number" value="${+c.margen}"></label><label>Desfase avisado en la programación (min)<input id="c_desfase" type="number" value="${+c.desfase}"></label><label>Máx. partidos por equipo al día<input id="c_maxDia" type="number" value="${+c.maxDia}"></label>
@@ -345,8 +393,8 @@ const REST={Falta:'b',Recibido:'w',Observado:'b',Aprobado:''};
 V.registro=()=>{const L=S.escuelas.filter(e=>e.estado!=='Retirada').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
   const done=e=>RDOCS.filter(([k])=>e.reg?.[k]?.estado==='Aprobado').length;
   return head('Registro de equipos','Documentos de inscripción de cada escuela: qué llegó, qué falta y qué se aprobó.')+
-  `<p class="note">Cada escuela entra con su propia cuenta y sube aquí sus documentos: quedan como “Recibido” y la organización los revisa y marca “Aprobado” u “Observado”. Los archivos solo los ven la organización y la escuela dueña. El botón “Pedir pendientes” prepara el correo con lo que falta.</p>`+
-  (L.length?`<div class="card scroll"><table class="stack"><thead><tr><th>Escuela</th>${RDOCS.map(([,l])=>`<th>${l}</th>`).join('')}<th class="r">Aprobados</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.nombre)}</b>${safeUrl(e.carpeta)?`<div class="small"><a href="${esc(safeUrl(e.carpeta))}" target="_blank" rel="noopener">Carpeta de la escuela</a></div>`:'<div class="small mut">Sin carpeta</div>'}</td>${RDOCS.map(([k])=>{const r=e.reg?.[k]||{};const st=r.estado||'Falta';return `<td><button class="s" data-reg="${esc(e.id)}:${k}"><span class="tag ${REST[st]}">${st}</span>${r.url?' <span class="small">· archivo</span>':''}</button></td>`}).join('')}<td class="r"><b>${done(e)}/${RDOCS.length}</b></td><td><button class="s" data-pedir="${esc(e.id)}">Pedir pendientes</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card">${empty('Registra escuelas para controlar sus documentos.')}</div>`)};
+  `<p class="note">Las escuelas se inscriben en línea (formulario “Inscribe a tu escuela”) y luego entran con su propia cuenta para subir aquí sus documentos: quedan como “Recibido” y la organización los revisa y marca “Aprobado” u “Observado”. Los archivos solo los ven la organización y la escuela dueña. El botón “Pedir pendientes” prepara el correo con lo que falta.</p>`+
+  (L.length?`<div class="card scroll"><table class="stack"><thead><tr><th>Escuela</th>${RDOCS.map(([,l])=>`<th>${l}</th>`).join('')}<th>Inhabilidades</th><th class="r">Aprobados</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.nombre)}</b>${safeUrl(e.carpeta)?`<div class="small"><a href="${esc(safeUrl(e.carpeta))}" target="_blank" rel="noopener">Carpeta de la escuela</a></div>`:'<div class="small mut">Sin carpeta</div>'}</td>${RDOCS.map(([k])=>{const r=e.reg?.[k]||{};const st=r.estado||'Falta';return `<td><button class="s" data-reg="${esc(e.id)}:${k}"><span class="tag ${REST[st]}">${st}</span>${r.url?' <span class="small">· archivo</span>':''}</button></td>`}).join('')}<td>${(()=>{const qs=S.equipos.filter(q=>q.escuela===e.id);const t=qs.reduce((s,q)=>s+adStats(q).n,0),ok=qs.reduce((s,q)=>s+adStats(q).ok,0),rec=qs.reduce((s,q)=>s+adStats(q).rec,0);return t?`<button class="s" data-ficha="${esc(e.id)}"><span class="tag ${ok===t?'ok':rec?'w':'b'}">${ok}/${t} aprobados</span></button>`:'<span class="small mut">Sin adultos</span>'})()}</td><td class="r"><b>${done(e)}/${RDOCS.length}</b></td><td><button class="s" data-pedir="${esc(e.id)}">Pedir pendientes</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card">${empty('Registra escuelas para controlar sus documentos.')}</div>`)};
 function regDlg(eid,k){const e=byId('escuelas',eid);const r={...(e.reg?.[k]||{estado:'Falta'})};const lab=RDOCS.find(x=>x[0]===k)[1];const u=safeUrl(r.url);
   modal(`<h2>${esc(lab)}</h2><p class="mut">${esc(e.nombre)}</p><div class="fg">${field(['estado','Estado','sel',1,Object.keys(REST)],r.estado)}<label>Adjuntar archivo (PDF o imagen)<input type="file" id="f_file" accept="application/pdf,image/*,text/plain"></label><label class="full">Enlace (si está en Drive)<input id="f_link" type="url" value="${esc(r.url&&r.url.startsWith('https://')?r.url:'')}"></label><label class="full">Observación<textarea id="f_nota">${esc(r.nota)}</textarea></label></div>${u?`<p><a href="${esc(u)}" target="_blank" rel="noopener">Ver archivo actual${r.archivo?': '+esc(r.archivo):''}</a></p>`:''}`,async()=>{
     const f=$('#f_file').files[0];const link=$('#f_link').value.trim();const n={...r,estado:$('#f_estado').value,nota:$('#f_nota').value.trim(),fecha:today()};
@@ -355,6 +403,42 @@ function regDlg(eid,k){const e=byId('escuelas',eid);const r={...(e.reg?.[k]||{es
     await save('escuelas',{...e,reg:{...(e.reg||{}),[k]:n}});toast('Registro actualizado.')})}
 
 
+
+/* ---------- ficha de inscripción y adultos responsables (2.3.0) ---------- */
+function fichaDlg(eid){const e=byId('escuelas',eid);if(!e)return;const I=e.insc||{},c2=I.contacto2||{};const qs=S.equipos.filter(q=>q.escuela===eid).sort((a,b)=>S.cfg.cats.findIndex(c=>c.id===a.cat)-S.cfg.cats.findIndex(c=>c.id===b.cat));
+  const dl=rows=>'<dl>'+rows.filter(r=>r[1]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')+'</dl>';
+  const lnk=x=>x&&safeUrl(x.url)?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.archivo||'ver archivo')}</a>`:'';
+  const eqH=qs.map(q=>{const c=cat(q.cat),J=S.jugadores.filter(j=>j.equipo===q.id),fe=J.filter(j=>age(j)).length;
+    return `<div class="eqx"><div class="top" style="margin:0 0 6px"><b>${esc(c.nombre)}${q.nombre?' · '+esc(q.nombre):''}</b><span><button type="button" class="s" data-dlgadul="${esc(q.id)}">Adultos</button></span></div>
+    <p class="small" style="margin:0 0 6px">${J.length} jugadores${c.inscMax?' (máx. '+c.inscMax+')':''}${fe?` · <span class="tag b">${fe} fuera de edad</span>`:''}${c.inscMax&&J.length>c.inscMax?' · <span class="tag b">sobre el máximo</span>':''}${q.camiseta?' · camiseta '+esc(q.camiseta):''}</p>
+    ${(q.adultos||[]).length?`<table><thead><tr><th>Adulto</th><th>Función</th><th>RUT</th><th>Teléfono</th><th>Certificado</th></tr></thead><tbody>${q.adultos.map(a=>`<tr><td>${esc(a.nombre)}</td><td>${esc(a.rol)}</td><td>${esc(a.rut)}${a.rut&&!rutOk(a.rut)?' <span class="tag b">RUT inválido</span>':''}</td><td>${esc(a.telefono)}</td><td><span class="tag ${CEST[a.cert?.estado||'Falta']}">${esc(a.cert?.estado||'Falta')}</span> ${lnk(a.cert)}</td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Sin adultos registrados.</p>'}</div>`}).join('');
+  const docs=RDOCS.map(([k,l])=>{const r=e.reg?.[k]||{};return `<tr><td>${esc(l)}</td><td><span class="tag ${CEST[r.estado||'Falta']}">${esc(r.estado||'Falta')}</span></td><td>${lnk(r)}</td></tr>`}).join('');
+  const html=`<h2>${esc(e.nombre)}</h2><p class="mut">${e.folio?'Inscripción N° '+esc(e.folio)+' · ':''}${esc(e.origen||'Ingresada por la organización')}${I.fecha?' · '+esc(I.fecha):''} · Estado: <b>${esc(e.estado||'—')}</b></p><div class="ficha">
+  <h3>Escuela y contactos</h3>${dl([['Comuna',esc(e.comuna)],['Dirección',esc(I.direccion)],['Colores',esc(I.colores)],['Redes',esc(I.redes)],['Escudo',lnk(e.logo)],['Encargado',esc([e.encargado,I.cargo].filter(Boolean).join(' · '))],['RUT encargado',esc(I.rut)],['Teléfono',esc(e.telefono)],['Correo',esc(e.email)],['2° contacto',esc([c2.nombre,c2.telefono,c2.email].filter(Boolean).join(' · '))],['Cuenta',I.cuenta==='existe'?'El correo ya tenía cuenta: asócialo a la escuela en Mineros Summer Cup → Accesos.':I.cuenta?'Creada, pendiente de aprobación en Mineros Summer Cup → Accesos.':''],['Comentario',esc(I.comentario)]])}
+  <h3>Equipos (${qs.length})</h3>${eqH||'<p class="small mut">Sin equipos.</p>'}
+  <h3>Documentos de la escuela</h3><table><tbody>${docs}</tbody></table>
+  ${REV()?`<label class="full" style="margin-top:14px">Nota interna de revisión<textarea id="f_rnota">${esc(e.nota||'')}</textarea></label>`:''}</div>`;
+  const conf=REV()&&e.estado!=='Confirmada';
+  modal(html,async()=>{if(!REV())return;const n={...e,nota:($('#f_rnota')||{}).value??e.nota};if(conf)n.estado='Confirmada';await save('escuelas',n);toast(conf?'Inscripción confirmada. Recuerda aprobar la cuenta del encargado en Mineros Summer Cup → Accesos.':'Guardado.')},conf?'Confirmar inscripción':REV()?'Guardar nota':'Cerrar');
+  $('#dlg').classList.add('wide');document.activeElement&&document.activeElement.blur();$('.ov').scrollTop=0;
+  $('#dlg').addEventListener('click',ev=>{const b=ev.target.closest('[data-dlgadul]');if(b){adultosDlg(b.dataset.dlgadul)}})}
+function adultosDlg(qid){const q=byId('equipos',qid);if(!q)return;const A=[0,1,2].map(i=>({...(q.adultos||[])[i]||{}}));const rev=REV();
+  const slot=(a,i)=>`<div class="adx"><b>Adulto ${i+1}</b>${i?'<span class="small mut"> (opcional)</span>':''}<div class="fg">
+   <label>Nombre<input id="ad${i}_nombre" value="${esc(a.nombre)}"></label><label>RUT<input id="ad${i}_rut" value="${esc(a.rut)}" placeholder="12.345.678-9"></label>
+   <label>Función<select id="ad${i}_rol">${ADR.map(r=>`<option ${a.rol===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+   <label>Teléfono<input id="ad${i}_telefono" type="tel" value="${esc(a.telefono)}"></label><label>Correo<input id="ad${i}_email" type="email" value="${esc(a.email)}"></label>
+   ${rev?`<label>Certificado de inhabilidades<select id="ad${i}_cest">${Object.keys(CEST).map(s=>`<option ${(a.cert?.estado||'Falta')===s?'selected':''}>${s}</option>`).join('')}</select></label>`:`<p class="small">Certificado: <span class="tag ${CEST[a.cert?.estado||'Falta']}">${esc(a.cert?.estado||'Falta')}</span></p>`}
+   <label class="full">Subir certificado (PDF o imagen)<input type="file" id="ad${i}_file" accept="application/pdf,image/*"></label></div>
+   ${a.cert&&safeUrl(a.cert.url)?`<p class="small"><a href="${esc(safeUrl(a.cert.url))}" target="_blank" rel="noopener">Ver certificado actual${a.cert.archivo?': '+esc(a.cert.archivo):''}</a></p>`:''}</div>`;
+  modal(`<h2>Adultos responsables</h2><p class="mut">${esc(cat(q.cat).nombre)} · ${esc(teamName(q.id))}. Máximo 3 por equipo; cada uno necesita su certificado de inhabilidades para trabajar con menores. Deja el nombre vacío para quitar a alguien.</p>${A.map(slot).join('')}`,async()=>{
+    const out=[];for(let i=0;i<3;i++){const g=k=>($('#ad'+i+'_'+k)||{}).value?.trim()||'';const nombre=g('nombre');if(!nombre)continue;
+      if(g('rut')&&!rutOk(g('rut'))){toast('El RUT de '+nombre+' no es válido.');return false}
+      const a={...A[i],nombre,rut:g('rut'),rol:g('rol'),telefono:g('telefono'),email:g('email')};a.cert={...(A[i].cert||{estado:'Falta'})};
+      const f=$('#ad'+i+'_file').files[0];if(f){try{const u=await upload(f);a.cert={asset:u.id,url:u.url,archivo:f.name,estado:'Recibido',fecha:today()}}catch(x){toast('No se pudo subir el certificado de '+nombre+'. Usa PDF o imagen de hasta 32 MB.');return false}}
+      if(rev){const s=g('cest');if(s)a.cert.estado=s}out.push(a)}
+    if(!out.length){toast('Registra al menos un adulto responsable.');return false}
+    await save('equipos',{...q,adultos:out,delegado:q.delegado||out[0].nombre,telefono:q.telefono||out[0].telefono,email:q.email||out[0].email});toast('Adultos guardados.')});
+  $('#dlg').classList.add('wide')}
 
 /* ---------- cuenta regresiva y tareas ---------- */
 const PRIOS=['Alta','Media','Baja'];
@@ -434,25 +518,57 @@ V.informes=()=>{const r=curRep();const sg=sugeridos();const H=S.informes.slice()
 
 
 /* ---------- roles y accesos ---------- */
-const RVIEWS={'Carga de datos':['panel','escuelas','registro','jugadores','fixture','resultados','premios','credenciales','avisos','documentos','tareas'],
- Inscripciones:['panel','escuelas','registro','jugadores','credenciales','avisos','documentos'],
+const RVIEWS={'Carga de datos':['panel','consultas','escuelas','registro','jugadores','fixture','resultados','premios','credenciales','avisos','documentos','tareas'],
+ Inscripciones:['panel','consultas','escuelas','registro','jugadores','credenciales','avisos','documentos'],
  Planillero:['panel','fixture','resultados','premios','avisos'],
- Escuela:['panel','escuelas','registro','jugadores','fixture','resultados','premios','avisos','documentos'],Visitante:['panel','fixture','resultados','premios','avisos']};
+ Escuela:['panel','consultas','escuelas','registro','jugadores','fixture','resultados','premios','avisos','documentos'],Visitante:['panel','fixture','resultados','premios','avisos']};
 const RDESC={Administrador:'Ve y cambia todo, incluido presupuesto, correos, contactos, informes, configuración y accesos.','Carga de datos':'Carga escuelas, equipos, jugadores, documentos, resultados y tareas. No ve finanzas, correos, contactos ni configuración.',Inscripciones:'Solo escuelas, jugadores, registro de documentos y credenciales.',Planillero:'Solo fixture y carga de resultados, goles y tarjetas.',Escuela:'Delegado de una escuela: inscribe sus equipos y jugadores y sube sus documentos. Solo ve lo de su escuela.',Visitante:'Solo mira la cuenta regresiva, el fixture, los resultados, premios y avisos.'};
 let ROLE=typeof claude==='undefined'?'Administrador':'Visitante',U=null,ME=null,roleReady=typeof claude==='undefined';
 const isAdm=()=>ROLE==='Administrador';
-const allowed=v=>isAdm()||(RVIEWS[ROLE]||RVIEWS.Visitante).includes(v);
+const allowed=v=>isAdm()||(window.MCUP&&MCUP.me&&Array.isArray(MCUP.me.vistas)&&MCUP.me.vistas.length?MCUP.me.vistas.includes(v):(RVIEWS[ROLE]||RVIEWS.Visitante).includes(v));
+const canW=c=>isAdm()||!!(window.MCUP&&MCUP.me&&Array.isArray(MCUP.me.editar)&&MCUP.me.editar.includes(c));
 function resolveRole(){if(!U)return;Promise.all([U.isOwner(),U.canEdit()]).then(([o,e])=>{let r;if(o||e)r='Administrador';else{const a=ME&&byId('accesos',ME);r=a&&RDESC[a.rol]?a.rol:'Visitante'}if(r!==ROLE||!roleReady){ROLE=r;roleReady=true;if(!allowed(view))location.hash='panel';render()}})}
-let accQ='',accHits=[],accNames={};
-async function accSearch(q){accQ=q;accHits=U?await U.search(q):[];if(q===accQ){accHits.forEach(h=>accNames[h.id]=h.name);render();const el=$('#accQ');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}}
-async function accLoadNames(){if(!U)return;const ids=S.accesos.map(a=>a.id).filter(id=>!(id in accNames));if(!ids.length)return;const ps=await U.profiles(ids);let ch=false;for(const id of ids){accNames[id]=ps[id]?.name||'';ch=true}if(ch&&view==='accesos')render()}
-V.accesos=()=>{accLoadNames();const roles=Object.keys(RDESC);
-  return head('Accesos','Elige qué ve cada persona con la que compartes la intranet.')+
-  `<div class="card"><h3>Cómo se da acceso</h3><ol style="margin:8px 0 0;padding-left:20px"><li>La persona se registra en la página de registro del sitio (la que tiene <b>[mineros_cup_registro]</b>).</li><li>En el administrador de WordPress, entra a <b>Mineros Cup → Accesos</b>, revisa la solicitud, elige el rol y presiona <b>Aprobar</b>. Le llega un correo para crear su contraseña.</li><li>Aquí puedes cambiarle el rol cuando quieras. A una escuela asígnale su ficha desde Mineros Cup → Accesos.</li></ol><p class="note" style="margin-top:12px">Los permisos se aplican en el servidor: presupuesto, correos, contactos, informes y accesos solo los leen los administradores. Los datos de los jugadores (RUT, nacimiento, notas médicas) solo los ven Administrador, Carga de datos, Inscripciones y la escuela dueña de esos jugadores.</p></div>
-  <div class="card"><h3>Roles</h3><table class="stack"><thead><tr><th>Rol</th><th>Qué puede hacer</th></tr></thead><tbody>${roles.map(r=>`<tr><td><b>${r}</b></td><td>${RDESC[r]}</td></tr>`).join('')}</tbody></table></div>
-  <div class="card"><h3>Dar acceso</h3>${U?`<div class="bar"><input id="accQ" placeholder="Buscar persona por nombre o correo" value="${esc(accQ)}" style="min-width:280px"></div>
-  ${accHits.filter(h=>!h.isMe).map(h=>`<div class="alert"><div style="flex:1"><b>${esc(h.name)}</b>${h.email?` <span class="small mut">${esc(h.email)}</span>`:''}${h.guest?' <span class="tag w">Externo</span>':''}</div><select data-accrol="${esc(h.id)}" style="width:auto"><option value="">Elegir rol…</option>${roles.map(r=>`<option>${r}</option>`).join('')}</select></div>`).join('')||(accQ?'<p class="small mut">Sin resultados. Solo aparecen personas de tu organización o invitadas a la intranet.</p>':'')}`:'<p class="mut">No se puede buscar personas en esta vista.</p>'}</div>
-  <div class="card"><h3>Personas con rol</h3>${S.accesos.length?`<table class="stack"><thead><tr><th>Persona</th><th>Rol</th><th></th></tr></thead><tbody>${S.accesos.map(a=>`<tr><td><b>${esc(accNames[a.id]||'Persona')}</b>${a.id===ME?' <span class="small mut">(tú)</span>':''}</td><td><select data-accrol="${esc(a.id)}" style="width:auto">${roles.map(r=>`<option ${a.rol===r?'selected':''}>${r}</option>`).join('')}</select></td><td><button class="s x" data-accdel="${esc(a.id)}">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Aún no has asignado roles. Tú, como dueño, siempre eres administrador.</p>'}</div>`};
+let ACC=null,accOpen='',accMsg='',accBusy=false,accDirty=false;
+const accApi=(p,o)=>window.MCUPAPI?MCUPAPI(p,o):Promise.reject(new Error('Sin conexión con el sitio.'));
+async function accLoad(){try{ACC=await accApi('accesos');if(window.MCUP&&MCUP.me)MCUP.me.pendientes=ACC.pendientes.length}catch(e){ACC={error:e.message||'error'}}if(view==='accesos'||view==='panel')render()}
+function accBanner(){const n=window.MCUP&&MCUP.me?+MCUP.me.pendientes||0:0;if(!n)return '';return `<div class="card cq-banner"><div><h3>${n===1?'Tienes 1 solicitud de acceso':'Tienes '+n+' solicitudes de acceso'} por revisar</h3><p class="small" style="margin:4px 0 0">Apruébalas y elige qué puede ver y editar cada persona.</p></div><a class="btn p" href="#accesos" style="display:inline-flex;align-items:center">Revisar</a></div>`}
+function accGrid(rol,p,id){const R=ACC.roles;
+  if(rol==='admin')return '<p class="note">El administrador ve y edita todo, incluidos presupuesto, correos, configuración y accesos.</p>';
+  if(rol==='escuela')return '<p class="note">La escuela solo ve y edita lo de su propia escuela: sus equipos, jugadores, documentos y consultas. Además ve el fixture, los resultados y los avisos.</p>';
+  p=p||(R[rol]&&R[rol].permisos)||{};
+  return `<table class="stack acc-perm"><thead><tr><th>Sección</th><th>Sin acceso</th><th>Ver</th><th>Ver y editar</th></tr></thead><tbody>${ACC.secciones.map(x=>{const v=p[x.id]||'';return `<tr><td><b>${esc(x.nombre)}</b></td>${[['','Sin acceso'],['ver','Ver'],['editar','Ver y editar']].map(([o,l])=>`<td data-l="${l}"><input type="radio" name="ap_${esc(id)}_${x.id}" value="${o}" ${v===o?'checked':''} aria-label="${esc(x.nombre)}: ${l}"></td>`).join('')}</tr>`}).join('')}</tbody></table><p class="small mut">Viene marcado lo que trae el rol. Puedes cambiarlo solo para esta persona.</p>`}
+function accEditor(a,modo){const R=ACC.roles,rol=modo==='editar'&&a.rol&&R[a.rol]?a.rol:(R[a.pidio]?a.pidio:'visitante');
+  const p=modo==='editar'&&a.permisos&&Object.keys(a.permisos).length?a.permisos:null;
+  return `<div class="acc-ed" data-acced="${esc(a.id)}"><div class="acc-g2"><label>Rol<select data-acrol="${esc(a.id)}">${Object.entries(R).map(([k,r])=>`<option value="${k}" ${k===rol?'selected':''}>${esc(r.nombre)}</option>`).join('')}</select></label>
+   <label data-acescw="${esc(a.id)}" ${rol==='escuela'?'':'hidden'}>Escuela<select data-acesc="${esc(a.id)}"><option value="nueva">Crear ficha nueva con su escuela</option>${ACC.escuelas.map(e=>`<option value="${esc(e.id)}" ${a.escuela===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label></div>
+   <p class="small mut" data-acdesc="${esc(a.id)}">${esc(R[rol]?R[rol].desc:'')}</p><div data-acgrid="${esc(a.id)}">${accGrid(rol,p,a.id)}</div>
+   <div class="bar" style="margin:10px 0 0"><button class="p" data-acgo="${esc(a.id)}">${modo==='aprobar'?'Aprobar y dar acceso':'Guardar cambios'}</button>${modo==='aprobar'&&a._pend?`<button class="x" data-acrej="${esc(a.id)}">Rechazar</button>`:'<button data-acclose="1">Cancelar</button>'}</div></div>`}
+V.accesos=()=>{if(!ACC){accLoad();return head('Accesos','Cargando las solicitudes…')}
+  if(ACC.error)return head('Accesos','')+`<div class="banner">No se pudo cargar los accesos: ${esc(ACC.error)}</div>`;
+  const R=ACC.roles,rn=k=>R[k]?R[k].nombre:'—';
+  const puede=a=>a.rol==='admin'?'Todo':a.rol==='escuela'?'Solo lo de su escuela':ACC.secciones.filter(x=>a.permisos&&a.permisos[x.id]).map(x=>x.nombre+(a.permisos[x.id]==='editar'?' (edita)':' (ve)')).join(', ')||'Solo el panel';
+  ACC.pendientes.forEach(a=>a._pend=1);
+  return head('Accesos','Quién entra a la intranet y qué puede ver y editar cada persona.')+(accMsg?`<p class="note">${esc(accMsg)}</p>`:'')+
+  `<div class="card"><h3>Solicitudes pendientes (${ACC.pendientes.length})</h3>${ACC.pendientes.length?ACC.pendientes.map(a=>`<div class="acc-row"><div class="acc-who"><b>${esc(a.nombre)}</b> <span class="small mut">${esc(a.correo)}${a.telefono?' · '+esc(a.telefono):''}</span><div class="small">Pidió: <b>${esc(rn(a.pidio))}</b>${a.org?' · '+esc(a.org):''} · ${esc(String(a.fecha).slice(0,10))}</div>${a.motivo?`<div class="small mut">“${esc(a.motivo)}”</div>`:''}</div>${accEditor(a,'aprobar')}</div>`).join(''):`<p class="small mut">No hay solicitudes por revisar.${ACC.registro?` Quien necesite entrar la pide aquí: <a href="${esc(ACC.registro)}" target="_blank" rel="noopener">${esc(ACC.registro)}</a>`:''}</p>`}</div>
+  <div class="card"><h3>Personas con acceso (${ACC.activos.length})</h3><table class="stack"><thead><tr><th>Persona</th><th>Rol</th><th>Puede</th><th></th></tr></thead><tbody>${ACC.activos.map(a=>`<tr><td data-l="Persona"><b>${esc(a.nombre)}</b><br><span class="small mut">${esc(a.correo)}</span>${a.org?`<br><span class="small mut">${esc(a.org)}</span>`:''}</td><td data-l="Rol">${esc(rn(a.rol))}${a.propios?' <span class="tag">a medida</span>':''}</td><td data-l="Puede" class="small">${esc(puede(a))}</td><td>${a.fijo?`<span class="small mut">${a.id===ME?'Eres tú':'Administrador del sitio'}</span>`:`<div class="bar" style="margin:0"><button class="s" data-acedit="${esc(a.id)}">Cambiar</button><button class="s x" data-acquitar="${esc(a.id)}">Quitar acceso</button></div>`}</td></tr>${accOpen===a.id?`<tr class="acc-open"><td colspan="4">${accEditor(a,'editar')}</td></tr>`:''}`).join('')}</tbody></table></div>
+  ${ACC.rechazados.length?`<div class="card"><h3>Rechazados o sin acceso (${ACC.rechazados.length})</h3>${ACC.rechazados.map(a=>`<div class="acc-row"><div class="acc-who"><b>${esc(a.nombre)}</b> <span class="small mut">${esc(a.correo)}</span><div class="small">Pidió: ${esc(rn(a.pidio))}</div></div>${accOpen===a.id?accEditor(a,'aprobar'):`<button class="s" data-acedit="${esc(a.id)}">Dar acceso</button>`}</div>`).join('')}</div>`:''}
+  <div class="card"><h3>Roles</h3><table class="stack"><thead><tr><th>Rol</th><th>Qué trae</th></tr></thead><tbody>${Object.values(R).map(r=>`<tr><td><b>${esc(r.nombre)}</b></td><td>${esc(r.desc)}</td></tr>`).join('')}</tbody></table><p class="small mut" style="margin-top:10px">Todo se controla en el servidor: nadie entra sin tu aprobación, y quien no tiene una sección no puede leerla ni cambiarla aunque conozca la dirección. Los administradores del sitio siempre tienen acceso completo, y nadie puede cambiar su propio acceso.</p></div>`};
+async function accSend(body){if(accBusy)return;accBusy=true;
+  try{const r=await accApi('accesos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});accMsg=r.msg||'Listo.';toast(accMsg);accOpen='';accDirty=false;await accLoad()}
+  catch(e){toast(e.message||'No se pudo guardar.')}finally{accBusy=false}}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-acgo],[data-acrej],[data-acedit],[data-acquitar],[data-acclose]');if(!t||!ACC)return;e.stopPropagation();e.preventDefault();const d=t.dataset;
+  const all=[...ACC.pendientes,...ACC.activos,...ACC.rechazados],nom=id=>(all.find(x=>x.id===id)||{}).nombre||'esta persona';
+  if(d.acclose){accOpen='';accDirty=false;render();return}
+  if(d.acedit){accOpen=d.acedit;accDirty=false;render();return}
+  if(d.acquitar){if(await ask('¿Quitarle el acceso a '+nom(d.acquitar)+'? Ya no podrá entrar a la intranet.'))accSend({uid:d.acquitar,accion:'quitar'});return}
+  if(d.acrej){if(await ask('¿Rechazar la solicitud de '+nom(d.acrej)+'?'))accSend({uid:d.acrej,accion:'rechazar'});return}
+  if(d.acgo){const id=d.acgo,box=document.querySelector(`[data-acced="${id}"]`),rol=box.querySelector('[data-acrol]').value,p={};
+    ACC.secciones.forEach(x=>{const r=box.querySelector(`input[name="ap_${id}_${x.id}"]:checked`);p[x.id]=r?r.value:''});
+    accSend({uid:id,accion:'aprobar',rol,escuela:rol==='escuela'?box.querySelector('[data-acesc]').value:'',permisos:p})}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!ACC||!t.closest||!t.closest('[data-acced]'))return;e.stopPropagation();accDirty=true;
+  if(t.dataset.acrol!=null){const id=t.dataset.acrol,r=t.value,R=ACC.roles;document.querySelector(`[data-acgrid="${id}"]`).innerHTML=accGrid(r,null,id);
+    document.querySelector(`[data-acescw="${id}"]`).hidden=r!=='escuela';document.querySelector(`[data-acdesc="${id}"]`).textContent=R[r]?R[r].desc:''}},true);
+if(window.MCUP&&MCUP.me&&MCUP.me.rol==='Administrador')setTimeout(accLoad,1500);
 
 /* ---------- partido ---------- */
 function partidoDlg(id){const p=id?{...byId('partidos',id)}:{fase:'Fase de grupos',estado:'Programado',goles:[],tarjetas:[]};p.goles=[...(p.goles||[])];p.tarjetas=[...(p.tarjetas||[])];
@@ -477,8 +593,55 @@ function partidoDlg(id){const p=id?{...byId('partidos',id)}:{fase:'Fase de grupo
    D.querySelectorAll('[data-gn]').forEach(el=>p.goles[+el.dataset.gn].n=+el.value||1);D.querySelectorAll('[data-tt]').forEach(el=>p.tarjetas[+el.dataset.tt].t=el.value)};
   draw()}
 
+/* ---------- consultas ---------- */
+const CQ_TEMAS=['Inscripción','Pago de la cuota','Jugadores y nómina','Documentos y certificados','Fixture y horarios','Reglamento y bases','Credenciales','Intranet y cuenta','Otro'];
+const cqOrg=()=>ROLE!=='Escuela';
+const cqPend=()=>S.consultas.filter(c=>cqOrg()?c.estado==='Nueva':c.estado==='Respondida'&&!c.visto);
+const cqSort=(a,b)=>(a.estado==='Nueva'?0:a.estado==='Respondida'?1:2)-(b.estado==='Nueva'?0:b.estado==='Respondida'?1:2)||String(b.creada||'').localeCompare(String(a.creada||''));
+function cqBanner(){const L=cqPend();if(!L.length)return '';
+  return `<div class="card cq-banner"><div><h3>${cqOrg()?(L.length===1?'Tienes 1 consulta sin responder':'Tienes '+L.length+' consultas sin responder'):(L.length===1?'La organización respondió 1 consulta':'La organización respondió '+L.length+' consultas')}</h3>
+  <p class="small" style="margin:4px 0 0">${L.slice(0,3).map(c=>`<b>${esc(c.numero||'')}</b> ${esc(c.tema)} · ${esc(c.escuelaNombre||c.nombre)}: ${esc(c.asunto)}`).join('<br>')}${L.length>3?'<br>…':''}</p></div><a class="btn p" href="#consultas" style="display:inline-flex;align-items:center">${cqOrg()?'Responder':'Ver respuestas'}</a></div>`}
+V.consultas=()=>{const org=cqOrg();const st=filt.cqe||'';const q=(filt.cqq||'').toLowerCase();
+  const L=S.consultas.filter(c=>(!st||c.estado===st)&&(!filt.cqt||c.tema===filt.cqt)&&(!q||[c.asunto,c.nombre,c.escuelaNombre,c.email,(c.mensajes||[]).map(m=>m.texto).join(' ')].join(' ').toLowerCase().includes(q))).sort(cqSort);
+  const nN=S.consultas.filter(c=>c.estado==='Nueva').length;
+  return head(org?'Consultas':'Mis consultas',org?`${nN} sin responder de ${S.consultas.length}. Al responder, la respuesta le llega por correo a quien consultó${S.consultas.some(c=>c.escuela)?' y la escuela la ve en su intranet':''}.`:'Escribe a la organización. La respuesta te llega por correo y queda aquí.',`<button class="p" id="cqNew">+ Nueva consulta</button>`)+
+  `<div class="bar"><select data-f="cqe"><option value="">Todas</option>${['Nueva','Respondida','Cerrada'].map(x=>`<option ${st===x?'selected':''}>${x}</option>`).join('')}</select><select data-f="cqt"><option value="">Todos los temas</option>${CQ_TEMAS.map(x=>`<option ${filt.cqt===x?'selected':''}>${x}</option>`).join('')}</select>${org?`<input data-f="cqq" placeholder="Buscar" value="${esc(filt.cqq||'')}">`:''}</div>`+
+  (L.length?L.map(c=>cqCard(c,org)).join(''):`<div class="card empty">${S.consultas.length?'No hay consultas con ese filtro.':'Todavía no hay consultas.'}</div>`)};
+function cqCard(c,org){const tag=c.estado==='Nueva'?'b':c.estado==='Respondida'?'ok':'';
+  return `<div class="card cq"><div class="cq-h"><div><span class="tag ${tag}">${esc(c.estado||'Nueva')}</span> <span class="tag">${esc(c.tema||'')}</span> <b>${esc(c.numero||'')}</b></div><span class="small mut">${esc(c.creada||'')} · ${esc(c.origen||'')}</span></div>
+  <h3 style="margin:8px 0 2px">${esc(c.asunto||'')}</h3>${org?`<p class="small mut" style="margin:0 0 8px">${esc(c.nombre||'')}${c.escuelaNombre?' · '+esc(c.escuelaNombre):''}${c.email?` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}${c.telefono?' · '+esc(c.telefono):''}</p>`:''}
+  <div class="cq-msgs">${(c.mensajes||[]).map(m=>`<div class="cq-m ${m.de==='organizacion'?'org':''}"><div class="small mut">${m.de==='organizacion'?'Organización':'Escuela'} · ${esc(m.nombre||'')} · ${esc(m.fecha||'')}</div><div>${esc(m.texto||'').replace(/\n/g,'<br>')}</div></div>`).join('')}</div>
+  ${c.estado!=='Cerrada'||org?`<div class="cq-r"><textarea id="cqt_${esc(c.id)}" placeholder="${org?'Escribe la respuesta: le llega por correo':'Agregar un mensaje'}"></textarea><div class="bar" style="margin:8px 0 0"><button class="p s" data-cqr="${esc(c.id)}">${org?'Responder':'Enviar'}</button>${org?(c.estado!=='Cerrada'?`<button class="s" data-cqe="${esc(c.id)}:Cerrada">Cerrar sin responder</button>`:`<button class="s" data-cqe="${esc(c.id)}:Nueva">Reabrir</button>`):''}</div></div>`:''}</div>`}
+function cqNewDlg(){const org=cqOrg();modal(`<h2>Nueva consulta</h2><div class="fg">${field(['tema','¿De qué se trata?','sel',1,CQ_TEMAS.map(x=>[x,x])],'')}${field(['asunto','Asunto','text',1],'')}${org?field(['nombre','Nombre de quien consulta','text',1],'')+field(['email','Correo de quien consulta','email',1],'')+field(['escuela','Escuela','sel',0,()=>[['',''],...escOpts()]],''):''}<label class="full">Consulta<textarea id="f_texto" required></textarea></label></div>`,async()=>{
+  const g=k=>($('#f_'+k)||{}).value||'';const t=g('texto').trim();if(!g('tema')||!t){toast('Elige el tema y escribe la consulta.');return false}
+  const o={tema:g('tema'),asunto:g('asunto'),estado:'Nueva',mensajes:[{de:org?'organizacion':'escuela',texto:t}]};
+  if(org){const e=byId('escuelas',g('escuela'));Object.assign(o,{nombre:g('nombre'),email:g('email'),escuela:g('escuela'),escuelaNombre:e?e.nombre:'',origen:'Organización',mensajes:[{de:'escuela',nombre:g('nombre'),texto:t,fecha:new Date().toISOString().slice(0,16).replace('T',' ')}]})}
+  await save('consultas',o);toast(org?'Consulta registrada.':'Consulta enviada. Te avisaremos por correo cuando respondamos.')},'Enviar')}
+
+/* ---------- fase final ---------- */
+function ffPlan(c){const G=+c.grupos||1,k=+c.clasifican||1,n=c.formato==='grupos'?G*k:0,L='ABCDEFGH'.slice(0,G).split('');
+  if(n===4&&k===1)return{semis:[['@1° Grupo '+L[0],'@1° Grupo '+L[3]],['@1° Grupo '+L[1],'@1° Grupo '+L[2]]],tercero:['@Perdedor semifinal 1','@Perdedor semifinal 2'],final:['@Ganador semifinal 1','@Ganador semifinal 2']};
+  if(n===4&&k===2)return{semis:[['@1° Grupo '+L[0],'@2° Grupo '+L[1]],['@1° Grupo '+L[1],'@2° Grupo '+L[0]]],tercero:['@Perdedor semifinal 1','@Perdedor semifinal 2'],final:['@Ganador semifinal 1','@Ganador semifinal 2']};
+  if(n===2&&k===1)return{semis:[],tercero:['@2° Grupo '+L[0],'@2° Grupo '+L[1]],final:['@1° Grupo '+L[0],'@1° Grupo '+L[1]]};
+  if(n===2&&k===2)return{semis:[],tercero:['@2° Grupo '+L[0],'@3° Grupo '+L[0]],final:['@1° Grupo '+L[0],'@2° Grupo '+L[0]]};
+  return null}
+function ffHoras(c){const o={};String(c.faseFinal||'').replace(/(Semifinal|3er lugar|Final)\s*:?\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?/gi,(m,f,d,h)=>{f=f.toLowerCase();o[f.startsWith('semi')?'semis':f.startsWith('3')?'tercero':'final']={fecha:d,hora:h||''}});return o}
+async function genFinal(){modal(`<h2>Generar fase final</h2><p>Crea semifinales, partido por el 3er lugar y final según el formato de la categoría, con los horarios de “Horario de la fase final” (Configuración). Los equipos se ven como “1° Grupo A” hasta que los elijas en cada partido. Reemplaza la fase final aún no jugada.</p><div class="fg">${field(['cat','Categoría','sel',1,catOpts],filt.cf)}</div>`,async()=>{
+  const cid=$('#f_cat').value;const c=cat(cid);const pl=ffPlan(c);if(!pl){toast('La categoría no tiene un formato de grupos con 2 o 4 clasificados.');return false}
+  for(const p of S.partidos.filter(p=>p.cat===cid&&['Cuartos de final','Semifinal','3er lugar','Final'].includes(p.fase)&&p.estado!=='Finalizado'))await del('partidos',p.id);
+  const H=ffHoras(c),cs=(c.canchas||'').split(',').map(x=>x.trim()).filter(Boolean),d=dur(c);
+  const busy=()=>S.partidos.filter(p=>p.fecha&&p.hora).map(p=>({fecha:p.fecha,cancha:p.cancha,s:toMin(p.hora),e:toMin(p.hora)+dur(cat(p.cat))}));
+  const taken=[];const free=(f,s)=>cs.find(k=>![...busy(),...taken].some(b=>b.fecha===f&&b.cancha===k&&b.s<s+d&&s<b.e));
+  const lastG=S.partidos.filter(p=>p.cat===cid&&p.fase==='Fase de grupos'&&p.fecha).map(p=>p.fecha+' '+p.hora).sort().pop()||'';
+  const slot=(fase,after)=>{const h=H[fase];if(h&&h.fecha&&h.hora){const s=toMin(h.hora);const k=free(h.fecha,s)||cs[0]||'';taken.push({fecha:h.fecha,cancha:k,s,e:s+d});return{fecha:h.fecha,hora:h.hora,cancha:k}}
+    const ok=slotsCat(c).filter(x=>(!h||!h.fecha||x.fecha===h.fecha)&&(x.fecha+' '+hm(x.s))>after&&!busy().concat(taken).some(b=>b.fecha===x.fecha&&b.cancha===x.cancha&&b.s<x.e&&x.s<b.e));const x=ok[0];if(!x)return{fecha:'',hora:'',cancha:''};taken.push(x);return{fecha:x.fecha,hora:hm(x.s),cancha:x.cancha}};
+  const out=[];let tope=lastG;for(const[i,m]of pl.semis.entries()){const sl=slot('semis',lastG);out.push({fase:'Semifinal',grupo:'SF'+(i+1),local:m[0],visita:m[1],...sl});if(sl.fecha)tope=[tope,sl.fecha+' '+sl.hora].sort().pop()}
+  out.push({fase:'3er lugar',grupo:'',local:pl.tercero[0],visita:pl.tercero[1],...slot('tercero',tope)});out.push({fase:'Final',grupo:'',local:pl.final[0],visita:pl.final[1],...slot('final',tope)});
+  for(const p of out)await save('partidos',{cat:cid,estado:'Programado',goles:[],tarjetas:[],...p});
+  filt.cf=cid;render();const sf=out.filter(p=>!p.fecha).length;toast(`${out.length} partidos de la fase final creados${sf?`, ${sf} sin horario`:''}.`)},'Generar')}
+
 async function genFixture(){modal(`<h2>Generar fixture</h2><p>Crea los partidos de la fase de grupos (o liga) y los reparte en los turnos libres de la categoría. Reemplaza los partidos de fase de grupos aún no jugados de esa categoría.</p><div class="fg">${field(['cat','Categoría','sel',1,catOpts],filt.cf)}</div>`,async()=>{
-  const cid=$('#f_cat').value;const c=cat(cid);const eq=S.equipos.filter(e=>e.cat===cid);if(eq.length<2){toast('Se necesitan al menos 2 equipos en la categoría.');return false}
+  const cid=$('#f_cat').value;const c=cat(cid);const eq=S.equipos.filter(e=>e.cat===cid&&!e.espera);if(eq.length<2){toast('Se necesitan al menos 2 equipos en la categoría.');return false}
   const old=S.partidos.filter(p=>p.cat===cid&&p.fase==='Fase de grupos'&&p.estado!=='Finalizado');for(const p of old)await del('partidos',p.id);
   let groups={};if(c.formato==='grupos'&&+c.grupos>1){const G=+c.grupos,n='ABCDEFGH';const hasG=eq.every(e=>e.grupo);eq.forEach((e,i)=>{const g=hasG?e.grupo:n[(Math.floor(i/G)%2?G-1-i%G:i%G)];(groups[g]=groups[g]||[]).push(e.id);if(!hasG)save('equipos',{...e,grupo:g})})}else groups['']=eq.map(e=>e.id);
   const rounds={};for(const[g,ids]of Object.entries(groups))rr(ids).forEach((r,i)=>(rounds[i]=rounds[i]||[]).push(...r.map(m=>({g,l:m[0],v:m[1]}))));
@@ -499,11 +662,11 @@ async function down(name,data){if(!dl)return;try{await dl.save({filename:name,da
 const csv=rows=>'﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\n');
 
 /* ---------- render y eventos ---------- */
-function render(){const n={escuelas:S.escuelas.length,jugadores:S.jugadores.length,fixture:S.partidos.length,tareas:S.tareas.filter(t=>t.estado!=='Hecha').length};
-  $('#nav').innerHTML=`<div class="brand">${esc(S.cfg.nombre)}<small>${esc(S.cfg.sede)} · ${S.cfg.dias.map(d=>pd(d).getDate()).join('-')} ene</small></div>`+VIEWS.filter(([k])=>allowed(k)).map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</a>`).join('');
-  const sc=scrollY;$('#main').innerHTML=(S.offline?'<div class="banner">Sin conexión con la base de datos: lo que cargues ahora no quedará guardado.</div>':'')+(!roleReady?'<p class="mut">Cargando permisos…</p>':'')+(roleReady&&!isAdm()?`<p class="small mut" style="margin:0 0 10px">Entraste con el rol <b>${esc(ROLE)}</b>.</p>`:'')+(allowed(view)?V[view]:V.panel)();scrollTo(0,sc)}
+function render(){const n={escuelas:S.escuelas.length,jugadores:S.jugadores.length,fixture:S.partidos.length,tareas:S.tareas.filter(t=>t.estado!=='Hecha').length,consultas:cqPend().length};
+  $('#nav').innerHTML=`<div class="brand"><img class="brand-logo" src="__LOGO__" alt="Logo Mineros Summer Cup 2027">${esc(S.cfg.nombre)}<small>${esc(S.cfg.sede)} · ${S.cfg.dias.map(d=>pd(d).getDate()).join('-')} ene</small></div>`+VIEWS.filter(([k])=>allowed(k)).map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</a>`).join('');
+  const sc=scrollY;$('#main').innerHTML=(S.offline?'<div class="banner">Sin conexión con la base de datos: lo que cargues ahora no quedará guardado.</div>':'')+(!roleReady?'<p class="mut">Cargando permisos…</p>':'')+(roleReady&&!isAdm()?`<p class="small mut" style="margin:0 0 10px">Entraste con el rol <b>${esc(ROLE)}</b>.</p>`:'')+(roleReady&&ROLE==='Escuela'&&window.MCUP&&MCUP.plazos&&MCUP.plazos.nominaTxt?(MCUP.plazos.abierta?`<p class="note">Puedes cambiar tu nómina, jugadores y adultos hasta el <b>${esc(MCUP.plazos.nominaTxt)}</b>. Cada adulto debe tener su certificado de inhabilidades.</p>`:`<div class="banner">El plazo para cambiar la nómina terminó el ${esc(MCUP.plazos.nominaTxt)}. Para un cambio, escribe a la organización.</div>`):'')+(allowed(view)?V[view]:V.panel)();scrollTo(0,sc)}
 let cfgDirty=false,pend=false;
-function soft(){const a=document.activeElement;if((view==='config'&&cfgDirty)||(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))){pend=true;return}render()}
+function soft(){const a=document.activeElement;if((view==='config'&&cfgDirty)||(view==='accesos'&&accDirty)||(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))){pend=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!(view==='config'&&cfgDirty)){const a=document.activeElement;if(!(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))){pend=false;render()}}},50));
 document.addEventListener('input',e=>{if(e.target.closest('#cfgF'))cfgDirty=true});
 function route(){cfgDirty=false;view=(location.hash||'#panel').slice(1);if(!V[view]||(roleReady&&!allowed(view)))view='panel';render();scrollTo(0,0)}
@@ -527,6 +690,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   else if(d.amail){const a=byId('avisos',d.amail);const g=GRUPOS();const pick=a.para==='Escuelas'?['esc']:a.para==='Staff'?['staff']:a.para==='Árbitros y planilleros'?['arb']:a.para==='Todos'?['esc','del','staff']:a.para==='Apoderados'?[]:g.filter(x=>x[1]==='Delegados '+a.para).map(x=>x[0]);let to=g.filter(x=>pick.includes(x[0])).flatMap(x=>x[2]());if(a.para==='Apoderados')to=S.jugadores.map(j=>j.emailApod);mail={to:emails(to.join(',')).join(', '),subject:a.titulo,body:a.texto+'\n\n'+S.cfg.nombre,bcc:true};location.hash='correos'}
   else if(d.grp){const g=GRUPOS().find(x=>x[0]===d.grp);const add=emails(g[2]().join(','));if(!add.length)toast('Ese grupo no tiene correos registrados.');mail.to=emails(mail.to+','+add.join(',')).join(', ');render()}
   else if(d.reg){const[e,k]=d.reg.split(':');regDlg(e,k)}
+  else if(d.ficha)fichaDlg(d.ficha)
+  else if(d.adul)adultosDlg(d.adul)
   else if(d.pedir){const e=byId('escuelas',d.pedir);const f=RDOCS.filter(([k])=>e.reg?.[k]?.estado!=='Aprobado'&&e.reg?.[k]?.estado!=='Recibido');const obs=RDOCS.filter(([k])=>e.reg?.[k]?.estado==='Observado');mail={to:emails(e.email).join(', '),subject:'Documentos pendientes · '+S.cfg.nombre,body:`Estimados ${e.nombre}:\n\nPara completar su inscripción nos falta:\n${f.map(([k,l])=>'- '+l+(e.reg?.[k]?.nota?' ('+e.reg[k].nota+')':'')).join('\n')||'- Nada pendiente, ¡gracias!'}\n\n${safeUrl(e.carpeta)?'Pueden subirlos en su carpeta: '+e.carpeta+'\n\n':''}Saludos,\nOrganización del torneo`,bcc:false};if(!e.email)toast('La escuela no tiene correo registrado.');location.hash='correos'}
   else if(d.deldoc){const doc=byId('documentos',d.deldoc);if(await ask('¿Eliminar este documento?')){if(doc.asset){try{const a=await claude.use('assets');a&&await a.delete(doc.asset)}catch(x){}}await del('documentos',doc.id)}}
   else if(b.id==='upDoc')modal(`<h2>Subir documento</h2><div class="fg">${docFields.map(f=>field(f,f[0]==='para'?'Administradores':'')).join('')}<label class="full">Archivo (PDF, imagen o texto)<input type="file" id="f_file" required accept="application/pdf,image/*,text/plain,text/csv,text/markdown"></label></div>`,async()=>{const f=$('#f_file').files[0];if(!f)return false;const v=readF(docFields);try{const a=await upload(f);await save('documentos',{...v,asset:a.id,url:a.url,archivo:f.name});toast('Documento subido.')}catch(x){toast(x&&x.code==='no_assets'?'Tu rol no puede subir archivos.':'No se pudo subir. Usa PDF, imagen o texto, de hasta 32 MB.');return false}},'Subir')
@@ -551,6 +716,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   else if(b.id==='rDl'){const r=curRep();down(r.t.replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_')+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(r.t)}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#14201a}h1{color:#11613a}h2{font-size:18px;margin-top:22px;border-bottom:2px solid #e3f0e7}</style></head><body><h1>${esc(r.t)}</h1><p>${esc(S.cfg.nombre)} · ${new Date().toLocaleDateString('es-CL')}</p>${r.s.map(([h,l])=>`<h2>${esc(h)}</h2><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Sin datos.</li>'}</ul>`).join('')}</body></html>`)}
   else if(d.accdel){if(await ask('¿Quitarle el rol a esta persona? Entrará como Visitante.'))await del('accesos',d.accdel)}
   else if(b.id==='gen')genFixture()
+  else if(b.id==='genF')genFinal()
+  else if(b.id==='cqNew')cqNewDlg()
+  else if(d.cqr){const c=byId('consultas',d.cqr);const t=($('#cqt_'+d.cqr)||{}).value||'';if(!t.trim())return toast('Escribe el mensaje.');await save('consultas',{...c,mensajes:[...(c.mensajes||[]),{texto:t.trim()}]});toast(cqOrg()?'Respuesta enviada por correo.':'Mensaje enviado.')}
+  else if(d.cqe){const[i,st]=d.cqe.split(':');const c=byId('consultas',i);await save('consultas',{...c,estado:st})}
   else if(b.id==='copyDay')modal(`<h2>Copiar programación</h2><p class="mut">Texto listo para publicar el día anterior.</p><div class="fg">${field(['dia','Día','sel',1,S.cfg.dias.map(x=>[x,fdia(x)])],'')}</div>`,()=>{const v=$('#f_dia').value;$('#layer').innerHTML='';copy(dayText(v));return false},'Copiar')
   else if(b.id==='imp'){if(!S.equipos.length)return toast('Primero crea un equipo.');modal(`<h2>Pegar lista de jugadores</h2><p class="mut small">Una fila por jugador, copiada desde Excel o escrita así: Nombre; RUT; Fecha nac. (AAAA-MM-DD); N°</p><div class="fg">${field(['equipo','Equipo','sel',1,eqOpts],filt.ej)}<label class="full">Lista<textarea id="f_list" style="min-height:200px" required></textarea></label></div>`,async()=>{const eqid=$('#f_equipo').value;const rows=$('#f_list').value.split('\n').map(r=>r.split(/\t|;/).map(s=>s.trim())).filter(r=>r[0]);for(const r of rows){let n=r[2]||'';const m=n.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)n=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;await save('jugadores',{equipo:eqid,nombre:r[0],rut:r[1]||'',nac:n,numero:r[3]?+r[3]:''})}toast(rows.length+' jugadores agregados.')},'Agregar')}
   else if(b.id==='csvj')down('jugadores.csv',csv([['Categoría','Equipo','N°','Nombre','RUT','Nacimiento','Apoderado','Teléfono','Autorización','Ficha','Cuota','Credencial'],...S.jugadores.map(j=>[cat(byId('equipos',j.equipo)?.cat).nombre,teamName(j.equipo),j.numero,j.nombre,j.rut,j.nac,j.apoderado,j.telefono,j.autorizacion?'Sí':'No',j.ficha?'Sí':'No',j.pago?'Sí':'No',j.credencial?'Sí':'No'])]))
@@ -571,6 +740,21 @@ route();
   for(const c of COLS)db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));if(c==='accesos')resolveRole();soft()},()=>{});
 })();
 }
+</script>
+<script id="mcup-ancho-js">
+/* Si algo externo deja la intranet angosta, se fuerza el ancho en cada contenedor. */
+(function(){
+  function fix(){
+    var a=document.querySelector('.app');if(!a)return;
+    if(a.getBoundingClientRect().width>=document.documentElement.clientWidth-4)return;
+    var props={'max-width':'none','width':'auto','min-width':'0','margin':'0','padding':'0','border':'0','transform':'none','float':'none','zoom':'1'};
+    for(var el=a.parentElement;el;el=el.parentElement){for(var k in props)el.style.setProperty(k,props[k],'important')}
+    a.style.setProperty('width','100%','important');a.style.setProperty('max-width','none','important');a.style.setProperty('margin','0','important');
+    if(window.console)console.info('Mineros Summer Cup: se corrigió el ancho de la intranet');
+  }
+  if(document.readyState!=='loading')fix();else document.addEventListener('DOMContentLoaded',fix);
+  window.addEventListener('load',fix);setTimeout(fix,1500);window.addEventListener('resize',fix);
+})();
 </script>
 </body>
 </html>

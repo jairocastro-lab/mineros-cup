@@ -1,4 +1,4 @@
-/* Mineros Cup: todo va dentro de .mcup para no chocar con el tema de WordPress */
+/* Mineros Summer Cup: todo va dentro de .mcup para no chocar con el tema de WordPress */
 .mcup{--mc-or:#F5B82E;--mc-ord:#8a6200;--mc-ink:#141414;--mc-soft:#555;--mc-line:#e2ded5;--mc-card:#faf8f3;--mc-alt:#f4f1ea;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--mc-ink);background:#fff;text-align:left}
 .mcup *{box-sizing:border-box;min-width:0}
 .mcup h2,.mcup h3,.mcup .mc-title{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;margin:0;color:inherit;text-transform:none}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plantilla "Mineros Cup – pantalla completa": muestra las páginas del torneo a todo el ancho,
+ * Plantilla "Mineros Summer Cup – pantalla completa": muestra las páginas del torneo a todo el ancho,
  * sin la columna angosta del tema. Se puede elegir en el editor de cualquier página
  * (Atributos de página > Plantilla) y el plugin la pone sola en sus propias páginas.
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'MCUP_TPL', 'mcup-pantalla-completa' );
 
 function mcup_tpl_lista( $templates ) {
-	$templates[ MCUP_TPL ] = 'Mineros Cup – pantalla completa';
+	$templates[ MCUP_TPL ] = 'Mineros Summer Cup – pantalla completa';
 	return $templates;
 }
 add_filter( 'theme_page_templates', 'mcup_tpl_lista' );

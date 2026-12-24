@@ -1,5 +1,5 @@
 <?php
-/** Núcleo del plugin Mineros Cup (se carga desde mineroscup.php). */
+/** Núcleo del plugin Mineros Summer Cup (se carga desde mineroscup.php). */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,6 +26,7 @@ function mcup_activate() {
 	mcup_migrar_250();
 	mcup_migrar_251();
 	mcup_migrar_252();
+	mcup_migrar_260();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -215,10 +216,48 @@ function mcup_migrar_252() {
 	update_option( 'mcup_mig_252', current_time( 'mysql' ), false );
 }
 
+/** 2.6.0: nombre oficial "Mineros Summer Cup 2027" (Jairo, 24-dic). Cambia el nombre guardado, los avisos y los títulos de página que seguían con el nombre anterior. Las direcciones no cambian. */
+function mcup_migrar_260() {
+	if ( get_option( 'mcup_mig_260' ) ) {
+		return;
+	}
+	$nuevo = 'Mineros Summer Cup 2027';
+	$cfg   = mcup_get( 'config', 'torneo' );
+	if ( is_array( $cfg ) ) {
+		$c = false;
+		if ( in_array( (string) ( $cfg['nombre'] ?? '' ), array( '', 'Copa de Verano Mineros Cup', 'Mineros Cup', 'Copa de Verano Mineros Cup 2027' ), true ) ) {
+			$cfg['nombre'] = $nuevo;
+			$c             = true;
+		}
+		if ( $c ) {
+			mcup_put( 'config', 'torneo', $cfg );
+		}
+	}
+	foreach ( mcup_all( 'avisos' ) as $a ) {
+		$id = $a['id'];
+		unset( $a['id'] );
+		$t = str_replace( 'Copa de Verano Mineros Cup', $nuevo, (string) ( $a['texto'] ?? '' ) );
+		$h = str_replace( 'Copa de Verano Mineros Cup', $nuevo, (string) ( $a['titulo'] ?? '' ) );
+		if ( $t !== ( $a['texto'] ?? '' ) || $h !== ( $a['titulo'] ?? '' ) ) {
+			$a['texto']  = $t;
+			$a['titulo'] = $h;
+			mcup_put( 'avisos', $id, $a );
+		}
+	}
+	$titulos = array( 'mcup_page_id' => array( 'Mineros Cup', 'Mineros Summer Cup' ), 'mcup_intranet_page_id' => array( 'Intranet Mineros Cup', 'Intranet Mineros Summer Cup' ) );
+	foreach ( $titulos as $opt => $par ) {
+		$pid = (int) get_option( $opt );
+		if ( $pid && get_the_title( $pid ) === $par[0] ) {
+			wp_update_post( array( 'ID' => $pid, 'post_title' => $par[1] ) );
+		}
+	}
+	update_option( 'mcup_mig_260', current_time( 'mysql' ), false );
+}
+
 function mcup_crear_paginas() {
 	$main = get_page_by_path( 'mineroscup' );
 	if ( ! $main ) {
-		$id = wp_insert_post( array( 'post_title' => 'Mineros Cup', 'post_name' => 'mineroscup', 'post_content' => '[mineros_cup]', 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
+		$id = wp_insert_post( array( 'post_title' => 'Mineros Summer Cup', 'post_name' => 'mineroscup', 'post_content' => '[mineros_cup]', 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
 		$main = $id && ! is_wp_error( $id ) ? get_post( $id ) : null;
 	}
 	if ( ! $main ) {
@@ -251,7 +290,7 @@ function mcup_crear_paginas() {
 function mcup_crear_intranet() {
 	$p = get_page_by_path( 'intranetmineroscup' );
 	if ( ! $p ) {
-		$id = wp_insert_post( array( 'post_title' => 'Intranet Mineros Cup', 'post_name' => 'intranetmineroscup', 'post_content' => '[mineros_cup_intranet]', 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
+		$id = wp_insert_post( array( 'post_title' => 'Intranet Mineros Summer Cup', 'post_name' => 'intranetmineroscup', 'post_content' => '[mineros_cup_intranet]', 'post_status' => 'publish', 'post_type' => 'page', 'comment_status' => 'closed' ) );
 		$p  = $id && ! is_wp_error( $id ) ? get_post( $id ) : null;
 	}
 	if ( ! $p ) {
@@ -361,7 +400,7 @@ function mcup_public_from_db() {
 	return array(
 		'actualizado' => current_time( 'Y-m-d' ),
 		'torneo'      => array(
-			'nombre'   => $cfg['nombre'] ?? 'Copa de Verano Mineros Cup',
+			'nombre'   => $cfg['nombre'] ?? 'Mineros Summer Cup 2027',
 			'inicio'   => $cfg['dias'][0] . 'T09:00:00-03:00',
 			'dias'     => array_values( $cfg['dias'] ),
 			'sede'     => $cfg['sede'] ?? '',
@@ -460,7 +499,7 @@ function mcup_shortcode( $atts ) {
 		'base'      => trailingslashit( dirname( (string) get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ) ),
 	);
 	$json = wp_json_encode( array( 'datos' => $data, 'config' => $config ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE );
-	return '<div class="mcup" data-mcup><script type="application/json" class="mcup-json">' . $json . '</script><noscript>Activa JavaScript para ver la Copa de Verano Mineros Cup.</noscript></div>';
+	return '<div class="mcup" data-mcup><script type="application/json" class="mcup-json">' . $json . '</script><noscript>Activa JavaScript para ver la Mineros Summer Cup 2027.</noscript></div>';
 }
 add_shortcode( 'mineros_cup', 'mcup_shortcode' );
 
@@ -509,7 +548,7 @@ function mcup_settings_page() {
 	$data = mcup_get_data();
 	?>
 	<div class="wrap">
-		<h1>Mineros Cup</h1>
+		<h1>Mineros Summer Cup</h1>
 		<p>Shortcodes (en Elementor, usa el widget <strong>Shortcode</strong>):</p>
 		<ul style="list-style:disc;margin-left:20px">
 			<li><code>[mineros_cup]</code>: sitio público del torneo.</li>
@@ -525,7 +564,7 @@ function mcup_settings_page() {
 				<tr><th scope="row"><label for="mcup_fuente">Datos del sitio público</label></th>
 				<td><select id="mcup_fuente" name="mcup_fuente"><option value="wordpress"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'wordpress' ); ?>>Intranet de este WordPress (recomendado)</option><option value="github"<?php selected( get_option( 'mcup_fuente', 'wordpress' ), 'github' ); ?>>Archivo datos.json externo</option></select></td></tr>
 				<tr><th scope="row"><label for="mcup_diseno">Diseño de las páginas del torneo</label></th>
-				<td><select id="mcup_diseno" name="mcup_diseno"><option value="completa"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'completa' ); ?>>Pantalla completa (recomendado)</option><option value="tema"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'tema' ); ?>>Dentro del diseño del tema</option></select><p class="description">Pantalla completa usa todo el ancho, con la barra del torneo arriba. También puedes elegir la plantilla “Mineros Cup – pantalla completa” en cualquier página (Atributos de página &gt; Plantilla).</p></td></tr>
+				<td><select id="mcup_diseno" name="mcup_diseno"><option value="completa"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'completa' ); ?>>Pantalla completa (recomendado)</option><option value="tema"<?php selected( get_option( 'mcup_diseno', 'completa' ), 'tema' ); ?>>Dentro del diseño del tema</option></select><p class="description">Pantalla completa usa todo el ancho, con la barra del torneo arriba. También puedes elegir la plantilla “Mineros Summer Cup – pantalla completa” en cualquier página (Atributos de página &gt; Plantilla).</p></td></tr>
 				<tr><th scope="row"><label for="mcup_insc_abiertas">Inscripciones de escuelas</label></th>
 				<td><select id="mcup_insc_abiertas" name="mcup_insc_abiertas"><option value="si"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'si' ); ?>>Abiertas</option><option value="no"<?php selected( get_option( 'mcup_insc_abiertas', 'si' ), 'no' ); ?>>Cerradas</option></select>
 				<p><label for="mcup_insc_hasta">Último día para inscribirse</label><br><input type="date" id="mcup_insc_hasta" name="mcup_insc_hasta" value="<?php echo esc_attr( mcup_insc_hasta() ); ?>"> <span class="description">Después de ese día el formulario se cierra solo.</span></p>

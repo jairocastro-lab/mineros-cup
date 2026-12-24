@@ -1,9 +1,9 @@
-=== Mineros Cup ===
+=== Mineros Summer Cup ===
 Stable tag: 2.6.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
-Copa de Verano Mineros Cup dentro de WordPress: sitio público, registro con aprobación e intranet completa del torneo con permisos por rol.
+Mineros Summer Cup 2027 dentro de WordPress: sitio público, registro con aprobación e intranet completa del torneo con permisos por rol.
 
 == Instalación ==
 1. Si instalaste antes "mineros-cup", desactívalo y bórralo (los datos se conservan).
@@ -15,24 +15,24 @@ Copa de Verano Mineros Cup dentro de WordPress: sitio público, registro con apr
    - /intranetmineroscup/    entrar a la intranet ([mineros_cup_intranet])
    Si venías de la 2.1.0, la antigua /mineroscup/intranet/ redirige sola a /intranetmineroscup/.
    Si ya existían, no se tocan. Puedes editarlas con Elementor y mover los shortcodes donde quieras.
-4. En Mineros Cup > Ajustes completa el WhatsApp, Instagram y correo públicos.
+4. En Mineros Summer Cup > Ajustes completa el WhatsApp, Instagram y correo públicos.
 
 == Inscripción de escuelas ==
 El botón "Inscribe a tu escuela" lleva a /mineroscup/inscripcion/. En 7 pasos la escuela entrega: datos y contactos, categorías (un equipo por categoría), nómina de jugadores (con RUT y fecha de nacimiento; revisa la regla Sub N), hasta 3 adultos responsables por equipo con su certificado de inhabilidades, y documentos (autorizaciones, fichas médicas, fotos, pago). Puede pegar la nómina desde Excel y el borrador queda guardado en su equipo.
-Al enviar: se crea la escuela "Inscrita" con número de inscripción (MC-001…), sus equipos y jugadores, y la cuenta del encargado queda Pendiente en Mineros Cup > Accesos (ya asociada a su escuela). Llega un correo al encargado y otro a la organización.
+Al enviar: se crea la escuela "Inscrita" con número de inscripción (MC-001…), sus equipos y jugadores, y la cuenta del encargado queda Pendiente en Mineros Summer Cup > Accesos (ya asociada a su escuela). Llega un correo al encargado y otro a la organización.
 En la intranet: Escuelas y equipos > Ver ficha para revisar todo y "Confirmar inscripción"; botón "Adultos" de cada equipo para aprobar certificados.
-Abrir o cerrar inscripciones y el texto del plazo: Mineros Cup > Ajustes.
+Abrir o cerrar inscripciones y el texto del plazo: Mineros Summer Cup > Ajustes.
 
 == Pago de inscripción ==
-Al activarse crea /mineroscup/pago/ con [mineros_cup_pago]. En Mineros Cup > Ajustes completa los datos de transferencia del club y, si quieres, un enlace de pago en línea (Mercado Pago, Flow, Webpay u otra). La escuela sube su comprobante con su folio y el correo del encargado; la organización lo revisa en Registro de equipos y registra el monto en la ficha (Pagado).
+Al activarse crea /mineroscup/pago/ con [mineros_cup_pago]. En Mineros Summer Cup > Ajustes completa los datos de transferencia del club y, si quieres, un enlace de pago en línea (Mercado Pago, Flow, Webpay u otra). La escuela sube su comprobante con su folio y el correo del encargado; la organización lo revisa en Registro de equipos y registra el monto en la ficha (Pagado).
 
 == Pantalla completa ==
-Las páginas del torneo usan la plantilla "Mineros Cup – pantalla completa" (todo el ancho, barra del torneo arriba). Para volver al diseño del tema: Mineros Cup > Ajustes > Diseño. Aun dentro del tema, el bloque se estira al ancho de la ventana (usa [mineros_cup ancho="tema"] para evitarlo).
+Las páginas del torneo usan la plantilla "Mineros Summer Cup – pantalla completa" (todo el ancho, barra del torneo arriba). Para volver al diseño del tema: Mineros Summer Cup > Ajustes > Diseño. Aun dentro del tema, el bloque se estira al ancho de la ventana (usa [mineros_cup ancho="tema"] para evitarlo).
 La intranet se abre directa en /intranetmineroscup/ a pantalla completa (ya no dentro de un recuadro).
 
 == Registro y permisos ==
 - La persona llena el formulario de registro. Queda "Pendiente" y no puede entrar.
-- En Mineros Cup > Accesos el administrador elige el rol y presiona Aprobar. Le llega un correo para crear su contraseña.
+- En Mineros Summer Cup > Accesos el administrador elige el rol y presiona Aprobar. Le llega un correo para crear su contraseña.
 - A un delegado de escuela se le asigna su ficha de escuela (o se crea una nueva con su nombre).
 - Roles: Administrador, Carga de datos, Inscripciones, Planillero, Escuela (delegado) y Visitante.
 - Los permisos se aplican en el servidor. Presupuesto, correos, contactos e informes: solo Administrador. Datos de jugadores (RUT, nacimiento, notas médicas): Administrador, Carga de datos, Inscripciones y la escuela dueña. Una escuela solo ve y edita lo suyo.
@@ -54,7 +54,7 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 - Máximo de jugadores: Sub 9 y Sub 11: 12; Sub 13: 15; Sub 15 y Sub 17: 18.
 - Máximo 3 adultos por equipo, cada uno con certificado de inhabilidades (obligatorio para enviar la inscripción).
 - Cuota: $20.000 por jugador.
-- Inscripciones hasta el 8 de enero (se cierran solas) y cambios de nómina de las escuelas hasta el 12 de enero. Ambas fechas se cambian en Mineros Cup > Ajustes. La organización puede editar después de esas fechas.
+- Inscripciones hasta el 8 de enero (se cierran solas) y cambios de nómina de las escuelas hasta el 12 de enero. Ambas fechas se cambian en Mineros Summer Cup > Ajustes. La organización puede editar después de esas fechas.
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==

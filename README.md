@@ -1,4 +1,4 @@
-# Copa de Verano Mineros Cup — sitio público
+# Mineros Summer Cup 2027 — sitio público
 
 Sitio del torneo de escuelas de fútbol (14 al 17 de enero de 2027, Estadio Federico Schwager).
 

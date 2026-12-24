@@ -1,6 +1,6 @@
 <?php
 /**
- * Registro previo, aprobación y roles de la Mineros Cup.
+ * Registro previo, aprobación y roles de la Mineros Summer Cup.
  * Usa las cuentas de usuario de WordPress: quien se registra queda "Pendiente"
  * hasta que un administrador lo aprueba y le asigna un rol.
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Roles del torneo: clave => [nombre, descripción, permisos]. */
 function mcup_roles() {
 	return array(
-		'mcup_admin'         => array( 'Administrador Mineros Cup', 'Ve y edita todo, incluido presupuesto y correos. Aprueba registros y asigna roles.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_inscripciones', 'mcup_documentos', 'mcup_finanzas', 'mcup_aprobar' ) ),
+		'mcup_admin'         => array( 'Administrador Mineros Summer Cup', 'Ve y edita todo, incluido presupuesto y correos. Aprueba registros y asigna roles.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_inscripciones', 'mcup_documentos', 'mcup_finanzas', 'mcup_aprobar' ) ),
 		'mcup_carga'         => array( 'Carga de datos', 'Edita escuelas, equipos, fixture, avisos y documentos. No ve presupuesto.', array( 'mcup_ver', 'mcup_editar', 'mcup_resultados', 'mcup_documentos' ) ),
 		'mcup_inscripciones' => array( 'Inscripciones', 'Revisa y aprueba inscripciones de equipos y jugadores y sus documentos.', array( 'mcup_ver', 'mcup_inscripciones', 'mcup_documentos' ) ),
 		'mcup_planillero'    => array( 'Planillero', 'Carga resultados y planillas de los partidos que tiene asignados.', array( 'mcup_ver', 'mcup_resultados' ) ),
@@ -29,7 +29,7 @@ function mcup_roles_solicitables() {
 }
 
 function mcup_install_roles() {
-	add_role( 'mcup_pendiente', 'Mineros Cup: pendiente', array( 'read' => false ) );
+	add_role( 'mcup_pendiente', 'Mineros Summer Cup: pendiente', array( 'read' => false ) );
 	foreach ( mcup_roles() as $key => $def ) {
 		remove_role( $key );
 		$caps = array( 'read' => true );
@@ -95,7 +95,7 @@ function mcup_registro_shortcode() {
 			<p><label for="mcup_organizacion">Escuela de fútbol o cargo</label><input id="mcup_organizacion" name="mcup_organizacion" required value="<?php echo esc_attr( $vals['organizacion'] ); ?>"></p>
 			<p><label for="mcup_rol">Acceso que solicitas</label><select id="mcup_rol" name="mcup_rol"><?php echo $opts; // phpcs:ignore ?></select></p>
 			<p><label for="mcup_motivo">Comentario (opcional)</label><textarea id="mcup_motivo" name="mcup_motivo" rows="3"><?php echo esc_textarea( $vals['motivo'] ); ?></textarea></p>
-			<p class="mc-check"><label><input type="checkbox" name="mcup_acepto" value="1" required> Acepto que la organización use estos datos solo para gestionar la Copa de Verano Mineros Cup.</label></p>
+			<p class="mc-check"><label><input type="checkbox" name="mcup_acepto" value="1" required> Acepto que la organización use estos datos solo para gestionar la Mineros Summer Cup 2027.</label></p>
 			<p><button type="submit" class="mc-btn">Enviar solicitud</button></p>
 		</form>
 		<p>¿Ya tienes cuenta? <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>">Inicia sesión</a></p>
@@ -172,7 +172,7 @@ function mcup_procesar_registro() {
 	$roles = mcup_roles();
 	wp_mail(
 		get_option( 'admin_email' ),
-		'Mineros Cup: nueva solicitud de acceso',
+		'Mineros Summer Cup: nueva solicitud de acceso',
 		sprintf( "%s (%s) pide acceso como %s.\nEscuela o cargo: %s\n\nRevisa y aprueba en: %s", $nombre, $correo, $roles[ $rol ][0], $org, admin_url( 'admin.php?page=mcup-accesos' ) )
 	);
 	return true;
@@ -183,26 +183,26 @@ function mcup_bloquear_pendientes( $user ) {
 	if ( $user instanceof WP_User ) {
 		$e = mcup_estado( $user->ID );
 		if ( 'pendiente' === $e ) {
-			return new WP_Error( 'mcup_pendiente', 'Tu cuenta de la Mineros Cup aún está pendiente de aprobación.' );
+			return new WP_Error( 'mcup_pendiente', 'Tu cuenta de la Mineros Summer Cup aún está pendiente de aprobación.' );
 		}
 		if ( 'rechazado' === $e ) {
-			return new WP_Error( 'mcup_rechazado', 'Tu solicitud de acceso a la Mineros Cup no fue aprobada.' );
+			return new WP_Error( 'mcup_rechazado', 'Tu solicitud de acceso a la Mineros Summer Cup no fue aprobada.' );
 		}
 	}
 	return $user;
 }
 add_filter( 'wp_authenticate_user', 'mcup_bloquear_pendientes' );
 
-/* ---------- Administrador: Mineros Cup > Accesos ---------- */
+/* ---------- Administrador: Mineros Summer Cup > Accesos ---------- */
 function mcup_accesos_menu() {
-	add_menu_page( 'Mineros Cup', 'Mineros Cup', 'mcup_ver', 'mcup', 'mcup_panel_admin', 'dashicons-awards', 26 );
+	add_menu_page( 'Mineros Summer Cup', 'Mineros Summer Cup', 'mcup_ver', 'mcup', 'mcup_panel_admin', 'dashicons-awards', 26 );
 	$pend = count( get_users( array( 'meta_key' => 'mcup_estado', 'meta_value' => 'pendiente', 'fields' => 'ID' ) ) );
 	add_submenu_page( 'mcup', 'Accesos', 'Accesos' . ( $pend ? ' <span class="awaiting-mod">' . $pend . '</span>' : '' ), 'mcup_aprobar', 'mcup-accesos', 'mcup_accesos_page' );
 }
 add_action( 'admin_menu', 'mcup_accesos_menu' );
 
 function mcup_panel_admin() {
-	echo '<div class="wrap"><h1>Mineros Cup</h1><p>Usa <strong>Accesos</strong> para aprobar registros. La intranet del torneo se muestra en la página donde pongas <code>[mineros_cup_intranet]</code>.</p></div>';
+	echo '<div class="wrap"><h1>Mineros Summer Cup</h1><p>Usa <strong>Accesos</strong> para aprobar registros. La intranet del torneo se muestra en la página donde pongas <code>[mineros_cup_intranet]</code>.</p></div>';
 }
 
 function mcup_accesos_acciones() {
@@ -271,7 +271,7 @@ function mcup_accesos_page() {
 		'activo'    => 'Personas con acceso',
 		'rechazado' => 'Rechazados o sin acceso',
 	);
-	echo '<div class="wrap"><h1>Mineros Cup: accesos</h1>' . $notice; // phpcs:ignore
+	echo '<div class="wrap"><h1>Mineros Summer Cup: accesos</h1>' . $notice; // phpcs:ignore
 	echo '<p>Página de registro: pon <code>[mineros_cup_registro]</code> en una página pública. Los roles:</p><ul style="list-style:disc;margin-left:20px">';
 	foreach ( $roles as $def ) {
 		echo '<li><strong>' . esc_html( $def[0] ) . '</strong>: ' . esc_html( $def[1] ) . '</li>';

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Intranet Mineros Cup</title>
+<title>Intranet Mineros Summer Cup</title>
 <meta name="claude:search" content="Intranet de gestión para un torneo de verano de escuelas de fútbol infantil y juvenil. Se registran escuelas, equipos y jugadores por categoría, se genera el fixture por cancha y horario, se cargan resultados, tablas, goleadores y premios, y se controlan árbitros, staff, credenciales, avisos, correos, contactos, documentos, presupuesto y tareas. Genera informes y avisos sugeridos automáticamente. Panel claro con acentos verde cancha y barra lateral, parecido a un sistema de gestión de ligas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@ nav{scrollbar-width:thin}
 </head>
 <body>
 <div class="app">
-<nav id="nav"><div class="brand">Mineros Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
+<nav id="nav"><div class="brand">Mineros Summer Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
 <main id="main"><p class="mut">Cargando la intranet…</p></main>
 </div>
 <div id="layer"></div>
@@ -133,7 +133,7 @@ nav{scrollbar-width:thin}
 {
 const VIEWS=[['panel','Panel'],['informes','Informes'],['escuelas','Escuelas y equipos'],['registro','Registro de equipos'],['jugadores','Jugadores'],['fixture','Fixture y programación'],['resultados','Resultados y tablas'],['premios','Goleadores y premios'],['staff','Árbitros y staff'],['credenciales','Credenciales'],['avisos','Avisos'],['correos','Correos'],['contactos','Contactos'],['documentos','Documentos y bases'],['presupuesto','Presupuesto y proveedores'],['tareas','Tareas'],['accesos','Accesos'],['config','Configuración']];
 const COLS=['escuelas','equipos','jugadores','partidos','staff','avisos','presupuesto','tareas','premios','contactos','correos','documentos','informes','accesos'];
-const DEF_CFG={nombre:'Copa de Verano Mineros Cup',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16','2027-01-17'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:20000,toleranciaNinas:1,pagoArbitro:20000,cats:[]};
+const DEF_CFG={nombre:'Mineros Summer Cup 2027',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16','2027-01-17'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:20000,toleranciaNinas:1,pagoArbitro:20000,cats:[]};
 const S={cfg:{...DEF_CFG},loaded:false,offline:false};COLS.forEach(c=>S[c]=[]);
 let db=null,dl=null,view='panel',filt={};
 const $=s=>document.querySelector(s);
@@ -407,12 +407,12 @@ function fichaDlg(eid){const e=byId('escuelas',eid);if(!e)return;const I=e.insc|
     ${(q.adultos||[]).length?`<table><thead><tr><th>Adulto</th><th>Función</th><th>RUT</th><th>Teléfono</th><th>Certificado</th></tr></thead><tbody>${q.adultos.map(a=>`<tr><td>${esc(a.nombre)}</td><td>${esc(a.rol)}</td><td>${esc(a.rut)}${a.rut&&!rutOk(a.rut)?' <span class="tag b">RUT inválido</span>':''}</td><td>${esc(a.telefono)}</td><td><span class="tag ${CEST[a.cert?.estado||'Falta']}">${esc(a.cert?.estado||'Falta')}</span> ${lnk(a.cert)}</td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Sin adultos registrados.</p>'}</div>`}).join('');
   const docs=RDOCS.map(([k,l])=>{const r=e.reg?.[k]||{};return `<tr><td>${esc(l)}</td><td><span class="tag ${CEST[r.estado||'Falta']}">${esc(r.estado||'Falta')}</span></td><td>${lnk(r)}</td></tr>`}).join('');
   const html=`<h2>${esc(e.nombre)}</h2><p class="mut">${e.folio?'Inscripción N° '+esc(e.folio)+' · ':''}${esc(e.origen||'Ingresada por la organización')}${I.fecha?' · '+esc(I.fecha):''} · Estado: <b>${esc(e.estado||'—')}</b></p><div class="ficha">
-  <h3>Escuela y contactos</h3>${dl([['Comuna',esc(e.comuna)],['Dirección',esc(I.direccion)],['Colores',esc(I.colores)],['Redes',esc(I.redes)],['Escudo',lnk(e.logo)],['Encargado',esc([e.encargado,I.cargo].filter(Boolean).join(' · '))],['RUT encargado',esc(I.rut)],['Teléfono',esc(e.telefono)],['Correo',esc(e.email)],['2° contacto',esc([c2.nombre,c2.telefono,c2.email].filter(Boolean).join(' · '))],['Cuenta',I.cuenta==='existe'?'El correo ya tenía cuenta: asócialo a la escuela en Mineros Cup → Accesos.':I.cuenta?'Creada, pendiente de aprobación en Mineros Cup → Accesos.':''],['Comentario',esc(I.comentario)]])}
+  <h3>Escuela y contactos</h3>${dl([['Comuna',esc(e.comuna)],['Dirección',esc(I.direccion)],['Colores',esc(I.colores)],['Redes',esc(I.redes)],['Escudo',lnk(e.logo)],['Encargado',esc([e.encargado,I.cargo].filter(Boolean).join(' · '))],['RUT encargado',esc(I.rut)],['Teléfono',esc(e.telefono)],['Correo',esc(e.email)],['2° contacto',esc([c2.nombre,c2.telefono,c2.email].filter(Boolean).join(' · '))],['Cuenta',I.cuenta==='existe'?'El correo ya tenía cuenta: asócialo a la escuela en Mineros Summer Cup → Accesos.':I.cuenta?'Creada, pendiente de aprobación en Mineros Summer Cup → Accesos.':''],['Comentario',esc(I.comentario)]])}
   <h3>Equipos (${qs.length})</h3>${eqH||'<p class="small mut">Sin equipos.</p>'}
   <h3>Documentos de la escuela</h3><table><tbody>${docs}</tbody></table>
   ${REV()?`<label class="full" style="margin-top:14px">Nota interna de revisión<textarea id="f_rnota">${esc(e.nota||'')}</textarea></label>`:''}</div>`;
   const conf=REV()&&e.estado!=='Confirmada';
-  modal(html,async()=>{if(!REV())return;const n={...e,nota:($('#f_rnota')||{}).value??e.nota};if(conf)n.estado='Confirmada';await save('escuelas',n);toast(conf?'Inscripción confirmada. Recuerda aprobar la cuenta del encargado en Mineros Cup → Accesos.':'Guardado.')},conf?'Confirmar inscripción':REV()?'Guardar nota':'Cerrar');
+  modal(html,async()=>{if(!REV())return;const n={...e,nota:($('#f_rnota')||{}).value??e.nota};if(conf)n.estado='Confirmada';await save('escuelas',n);toast(conf?'Inscripción confirmada. Recuerda aprobar la cuenta del encargado en Mineros Summer Cup → Accesos.':'Guardado.')},conf?'Confirmar inscripción':REV()?'Guardar nota':'Cerrar');
   $('#dlg').classList.add('wide');document.activeElement&&document.activeElement.blur();$('.ov').scrollTop=0;
   $('#dlg').addEventListener('click',ev=>{const b=ev.target.closest('[data-dlgadul]');if(b){adultosDlg(b.dataset.dlgadul)}})}
 function adultosDlg(qid){const q=byId('equipos',qid);if(!q)return;const A=[0,1,2].map(i=>({...(q.adultos||[])[i]||{}}));const rev=REV();
@@ -525,7 +525,7 @@ async function accSearch(q){accQ=q;accHits=U?await U.search(q):[];if(q===accQ){a
 async function accLoadNames(){if(!U)return;const ids=S.accesos.map(a=>a.id).filter(id=>!(id in accNames));if(!ids.length)return;const ps=await U.profiles(ids);let ch=false;for(const id of ids){accNames[id]=ps[id]?.name||'';ch=true}if(ch&&view==='accesos')render()}
 V.accesos=()=>{accLoadNames();const roles=Object.keys(RDESC);
   return head('Accesos','Elige qué ve cada persona con la que compartes la intranet.')+
-  `<div class="card"><h3>Cómo se da acceso</h3><ol style="margin:8px 0 0;padding-left:20px"><li>La persona se registra en la página de registro del sitio (la que tiene <b>[mineros_cup_registro]</b>).</li><li>En el administrador de WordPress, entra a <b>Mineros Cup → Accesos</b>, revisa la solicitud, elige el rol y presiona <b>Aprobar</b>. Le llega un correo para crear su contraseña.</li><li>Aquí puedes cambiarle el rol cuando quieras. A una escuela asígnale su ficha desde Mineros Cup → Accesos.</li></ol><p class="note" style="margin-top:12px">Los permisos se aplican en el servidor: presupuesto, correos, contactos, informes y accesos solo los leen los administradores. Los datos de los jugadores (RUT, nacimiento, notas médicas) solo los ven Administrador, Carga de datos, Inscripciones y la escuela dueña de esos jugadores.</p></div>
+  `<div class="card"><h3>Cómo se da acceso</h3><ol style="margin:8px 0 0;padding-left:20px"><li>La persona se registra en la página de registro del sitio (la que tiene <b>[mineros_cup_registro]</b>).</li><li>En el administrador de WordPress, entra a <b>Mineros Summer Cup → Accesos</b>, revisa la solicitud, elige el rol y presiona <b>Aprobar</b>. Le llega un correo para crear su contraseña.</li><li>Aquí puedes cambiarle el rol cuando quieras. A una escuela asígnale su ficha desde Mineros Summer Cup → Accesos.</li></ol><p class="note" style="margin-top:12px">Los permisos se aplican en el servidor: presupuesto, correos, contactos, informes y accesos solo los leen los administradores. Los datos de los jugadores (RUT, nacimiento, notas médicas) solo los ven Administrador, Carga de datos, Inscripciones y la escuela dueña de esos jugadores.</p></div>
   <div class="card"><h3>Roles</h3><table class="stack"><thead><tr><th>Rol</th><th>Qué puede hacer</th></tr></thead><tbody>${roles.map(r=>`<tr><td><b>${r}</b></td><td>${RDESC[r]}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>Dar acceso</h3>${U?`<div class="bar"><input id="accQ" placeholder="Buscar persona por nombre o correo" value="${esc(accQ)}" style="min-width:280px"></div>
   ${accHits.filter(h=>!h.isMe).map(h=>`<div class="alert"><div style="flex:1"><b>${esc(h.name)}</b>${h.email?` <span class="small mut">${esc(h.email)}</span>`:''}${h.guest?' <span class="tag w">Externo</span>':''}</div><select data-accrol="${esc(h.id)}" style="width:auto"><option value="">Elegir rol…</option>${roles.map(r=>`<option>${r}</option>`).join('')}</select></div>`).join('')||(accQ?'<p class="small mut">Sin resultados. Solo aparecen personas de tu organización o invitadas a la intranet.</p>':'')}`:'<p class="mut">No se puede buscar personas en esta vista.</p>'}</div>
@@ -660,7 +660,7 @@ route();
     var props={'max-width':'none','width':'auto','min-width':'0','margin':'0','padding':'0','border':'0','transform':'none','float':'none','zoom':'1'};
     for(var el=a.parentElement;el;el=el.parentElement){for(var k in props)el.style.setProperty(k,props[k],'important')}
     a.style.setProperty('width','100%','important');a.style.setProperty('max-width','none','important');a.style.setProperty('margin','0','important');
-    if(window.console)console.info('Mineros Cup: se corrigió el ancho de la intranet');
+    if(window.console)console.info('Mineros Summer Cup: se corrigió el ancho de la intranet');
   }
   if(document.readyState!=='loading')fix();else document.addEventListener('DOMContentLoaded',fix);
   window.addEventListener('load',fix);setTimeout(fix,1500);window.addEventListener('resize',fix);

@@ -496,7 +496,7 @@ function mcup_servir_archivo() {
 	$fid = sanitize_key( wp_unslash( $_GET['mcup_file'] ) );
 	if ( ! mcup_puede_archivo( $fid ) ) {
 		status_header( is_user_logged_in() ? 403 : 401 );
-		wp_die( is_user_logged_in() ? 'No tienes permiso para ver este archivo.' : 'Inicia sesión para ver este archivo.', 'Mineros Cup', array( 'response' => is_user_logged_in() ? 403 : 401 ) );
+		wp_die( is_user_logged_in() ? 'No tienes permiso para ver este archivo.' : 'Inicia sesión para ver este archivo.', 'Mineros Summer Cup', array( 'response' => is_user_logged_in() ? 403 : 401 ) );
 	}
 	$meta = get_option( 'mcup_file_' . $fid );
 	$path = mcup_private_dir() . '/' . basename( $meta['file'] );

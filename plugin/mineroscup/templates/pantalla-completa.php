@@ -1,6 +1,6 @@
 <?php
 /**
- * Plantilla Mineros Cup – pantalla completa.
+ * Plantilla Mineros Summer Cup – pantalla completa.
  * Usa el ancho total de la pantalla, con la barra del torneo arriba y un pie simple.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,7 +30,7 @@ $mcup_links = array(
 <?php wp_body_open(); ?>
 <header class="mcup mcup-top">
 	<div class="mt-in">
-		<a class="mt-brand" href="<?php echo esc_url( $mcup_main ); ?>"><img src="<?php echo esc_url( MCUP_URL . 'assets/escudo.svg' ); ?>" alt="" width="34" height="39"><span>Mineros <b>Cup</b></span></a>
+		<a class="mt-brand" href="<?php echo esc_url( $mcup_main ); ?>"><img src="<?php echo esc_url( MCUP_URL . 'assets/escudo.svg' ); ?>" alt="" width="34" height="39"><span>Mineros <b>Summer Cup</b></span></a>
 		<nav class="mt-links" aria-label="Secciones del torneo">
 			<?php foreach ( $mcup_links as $k => $l ) : ?>
 				<a href="<?php echo esc_url( $mcup_main . '#mc-' . $k ); ?>"><?php echo esc_html( $l ); ?></a>
@@ -54,7 +54,7 @@ while ( have_posts() ) {
 </main>
 <footer class="mcup mcup-pie">
 	<div class="mt-in">
-		<p><strong>Copa de Verano Mineros Cup</strong> · Organiza Club Deportes Lota Schwager</p>
+		<p><strong>Mineros Summer Cup 2027</strong> · Organiza Club Deportes Lota Schwager</p>
 		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Volver a <?php echo esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?></a></p>
 	</div>
 </footer>

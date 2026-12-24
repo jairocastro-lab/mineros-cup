@@ -23,7 +23,7 @@ function mcup_servir_intranet() {
 	}
 	$rol = mcup_rol();
 	if ( ! $rol ) {
-		wp_die( 'Tu cuenta todavía no tiene acceso a la intranet de la Mineros Cup. Cuando la organización apruebe tu registro recibirás un correo.', 'Mineros Cup', array( 'response' => 403 ) );
+		wp_die( 'Tu cuenta todavía no tiene acceso a la intranet de la Mineros Summer Cup. Cuando la organización apruebe tu registro recibirás un correo.', 'Mineros Summer Cup', array( 'response' => 403 ) );
 	}
 	$u    = wp_get_current_user();
 	$conf = array(
@@ -111,18 +111,18 @@ function mcup_intranet_shortcode( $atts ) {
 			)
 		);
 		$insc = function_exists( 'mcup_insc_abiertas' ) && mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '';
-		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p>Para escuelas inscritas y la organización. Entra con la cuenta que te aprobó la organización.</p>' . $form . '<p><a href="' . esc_url( wp_lostpassword_url( get_permalink() ) ) . '">¿Olvidaste tu contraseña o es tu primera vez?</a>' . ( $reg ? ' · <a href="' . esc_url( $reg ) . '">Pedir acceso (organización y staff)</a>' : '' ) . '</p>' . ( $insc ? '<p class="mc-callout">¿Tu escuela todavía no está inscrita? <a href="' . esc_url( $insc ) . '"><strong>Inscríbela aquí</strong></a>.</p>' : '' ) . '</div>';
+		return '<div class="mcup mcup-form"><h2>Intranet Mineros Summer Cup</h2><p>Para escuelas inscritas y la organización. Entra con la cuenta que te aprobó la organización.</p>' . $form . '<p><a href="' . esc_url( wp_lostpassword_url( get_permalink() ) ) . '">¿Olvidaste tu contraseña o es tu primera vez?</a>' . ( $reg ? ' · <a href="' . esc_url( $reg ) . '">Pedir acceso (organización y staff)</a>' : '' ) . '</p>' . ( $insc ? '<p class="mc-callout">¿Tu escuela todavía no está inscrita? <a href="' . esc_url( $insc ) . '"><strong>Inscríbela aquí</strong></a>.</p>' : '' ) . '</div>';
 	}
 	if ( ! mcup_rol() ) {
 		$e = mcup_estado( get_current_user_id() );
 		$m = 'rechazado' === $e ? 'Tu solicitud de acceso no fue aprobada. Si crees que es un error, escribe a la organización.' : 'Tu solicitud está pendiente de aprobación. Te avisaremos por correo.';
-		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p class="mc-ok">' . esc_html( $m ) . '</p>' . ( $reg && ! $e ? '<p><a href="' . esc_url( $reg ) . '">Pedir acceso</a></p>' : '' ) . '</div>';
+		return '<div class="mcup mcup-form"><h2>Intranet Mineros Summer Cup</h2><p class="mc-ok">' . esc_html( $m ) . '</p>' . ( $reg && ! $e ? '<p><a href="' . esc_url( $reg ) . '">Pedir acceso</a></p>' : '' ) . '</div>';
 	}
 	$h = max( 500, absint( $atts['alto'] ) );
 	if ( mcup_es_vista_editor() ) {
-		return '<div class="mcup mcup-form"><h2>Intranet Mineros Cup</h2><p>Aquí se abre la intranet a pantalla completa para quien entra con su cuenta. En el editor solo se muestra este aviso.</p></div>';
+		return '<div class="mcup mcup-form"><h2>Intranet Mineros Summer Cup</h2><p>Aquí se abre la intranet a pantalla completa para quien entra con su cuenta. En el editor solo se muestra este aviso.</p></div>';
 	}
-	return '<div class="mcup mcup-app"><p class="mc-applink"><a href="' . esc_url( mcup_intranet_url() ) . '" target="_blank" rel="noopener">Abrir la intranet en pantalla completa</a></p><iframe title="Intranet Mineros Cup" src="' . esc_url( mcup_intranet_url() ) . '" style="width:100%;height:' . $h . 'px;border:0;border-radius:12px;background:#fff" loading="lazy"></iframe></div>';
+	return '<div class="mcup mcup-app"><p class="mc-applink"><a href="' . esc_url( mcup_intranet_url() ) . '" target="_blank" rel="noopener">Abrir la intranet en pantalla completa</a></p><iframe title="Intranet Mineros Summer Cup" src="' . esc_url( mcup_intranet_url() ) . '" style="width:100%;height:' . $h . 'px;border:0;border-radius:12px;background:#fff" loading="lazy"></iframe></div>';
 }
 add_shortcode( 'mineros_cup_intranet', 'mcup_intranet_shortcode' );
 

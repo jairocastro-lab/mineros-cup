@@ -4,7 +4,7 @@
  * La escuela completa en un solo flujo sus datos, equipos por categoría, jugadores,
  * adultos responsables (máx. 3 por equipo) y documentos. Todo queda "Inscrita" para
  * que la organización lo revise en la intranet, y se crea la cuenta del delegado
- * como "Pendiente" en Mineros Cup > Accesos.
+ * como "Pendiente" en Mineros Summer Cup > Accesos.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -140,7 +140,7 @@ function mcup_insc_config() {
 		'rest'      => esc_url_raw( rest_url( 'mcup/v1/inscripcion' ) ),
 		'wpnonce'   => wp_create_nonce( 'wp_rest' ),
 		'nonce'     => wp_create_nonce( 'mcup_insc' ),
-		'torneo'    => $cfg['nombre'] ?? 'Copa de Verano Mineros Cup',
+		'torneo'    => $cfg['nombre'] ?? 'Mineros Summer Cup 2027',
 		'sede'      => $cfg['sede'] ?? '',
 		'dias'      => array_values( (array) ( $cfg['dias'] ?? array() ) ),
 		'cats'      => $cats,
@@ -594,7 +594,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	}
 
 	/* Correos */
-	$torneo = $cfg['nombre'] ?? 'Copa de Verano Mineros Cup';
+	$torneo = $cfg['nombre'] ?? 'Mineros Summer Cup 2027';
 	$intra  = get_option( 'mcup_intranet_page_url', '' );
 	$cuota    = (int) ( $cfg['cuota'] ?? 0 );
 	$pago_url = function_exists( 'mcup_pago_page_url' ) ? mcup_pago_page_url() : '';
@@ -607,8 +607,8 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	$dest = array_filter( array_unique( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ) ), 'is_email' );
 	wp_mail(
 		$dest,
-		'Mineros Cup: nueva inscripción ' . $folio . ' – ' . $nom,
-		$nom . ' (' . $t( $e['comuna'] ) . ") se inscribió en línea.\nEncargado: " . $t( $c['nombre'] ) . ' · ' . $correo . ' · ' . $t( $c['telefono'], 40 ) . "\n\n" . implode( "\n", $resumen ) . "\n\nRevisa la ficha en la intranet (Escuelas y equipos) y aprueba la cuenta del encargado en " . admin_url( 'admin.php?page=mcup-accesos' ) . ( 'existe' === $cuenta ? "\n\nOjo: ese correo ya tenía cuenta en el sitio. Asócialo a la escuela desde Mineros Cup > Accesos." : '' )
+		'Mineros Summer Cup: nueva inscripción ' . $folio . ' – ' . $nom,
+		$nom . ' (' . $t( $e['comuna'] ) . ") se inscribió en línea.\nEncargado: " . $t( $c['nombre'] ) . ' · ' . $correo . ' · ' . $t( $c['telefono'], 40 ) . "\n\n" . implode( "\n", $resumen ) . "\n\nRevisa la ficha en la intranet (Escuelas y equipos) y aprueba la cuenta del encargado en " . admin_url( 'admin.php?page=mcup-accesos' ) . ( 'existe' === $cuenta ? "\n\nOjo: ese correo ya tenía cuenta en el sitio. Asócialo a la escuela desde Mineros Summer Cup > Accesos." : '' )
 	);
 
 	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom, 'correo' => $correo, 'cuenta' => $cuenta, 'jugadores' => $nj, 'total' => $cuota * $nj );

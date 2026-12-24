@@ -1,4 +1,4 @@
-/* Mineros Cup: inscripción en línea de escuelas, paso a paso, con borrador guardado en el navegador. */
+/* Mineros Summer Cup: inscripción en línea de escuelas, paso a paso, con borrador guardado en el navegador. */
 (function(){
 'use strict';
 var root=document.querySelector('[data-mcup-insc]');if(!root)return;

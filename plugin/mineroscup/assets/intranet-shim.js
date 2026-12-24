@@ -1,4 +1,4 @@
-/* Mineros Cup: conecta la intranet con WordPress (base de datos, usuario, archivos y correo). */
+/* Mineros Summer Cup: conecta la intranet con WordPress (base de datos, usuario, archivos y correo). */
 (function(){
 'use strict';
 var M=window.MCUP||{};

@@ -122,6 +122,11 @@ function mcup_reglas() {
 }
 
 function mcup_puede( $rol, $col, $modo ) {
+	// Organización (no administrador ni escuela): lo que el administrador le dio por sección (2.8.0).
+	if ( ! in_array( $rol, array( 'admin', 'escuela', '' ), true ) && function_exists( 'mcup_reglas_de' ) ) {
+		$p = mcup_reglas_de();
+		return isset( $p[ $modo ] ) && in_array( $col, $p[ $modo ], true );
+	}
 	$r = mcup_reglas();
 	return isset( $r[ $rol ] ) && in_array( $col, $r[ $rol ][ $modo ], true );
 }
@@ -142,7 +147,8 @@ function mcup_leer( $rol, $col ) {
 		return mcup_accesos_lista();
 	}
 	$docs = mcup_all( $col );
-	if ( in_array( $rol, array( 'admin', 'carga', 'inscripciones' ), true ) ) {
+	// Datos completos (con datos personales y archivos) solo para quien puede editar esa sección.
+	if ( 'admin' === $rol || ( 'escuela' !== $rol && ( mcup_puede( $rol, $col, 'w' ) || 'consultas' === $col ) ) ) {
 		foreach ( $docs as &$d ) {
 			if ( 'documentos' === $col ) {
 				$d = mcup_doc_url( $d );
@@ -222,7 +228,7 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 		return new WP_Error( 'mcup_forbidden', 'Tu rol no puede cambiar esto.', array( 'status' => 403 ) );
 	}
 	$prev = mcup_get( $col, $id );
-	if ( 'planillero' === $rol && 'partidos' === $col ) {
+	if ( 'planillero' === $rol && 'partidos' === $col && ! mcup_tiene_permisos_propios() ) {
 		if ( ! $prev ) {
 			return new WP_Error( 'mcup_forbidden', 'Solo puedes cargar resultados de partidos ya programados.', array( 'status' => 403 ) );
 		}
@@ -392,7 +398,7 @@ function mcup_validar_jugador( $id, $data ) {
 }
 
 function mcup_puede_borrar( $rol, $col, $id ) {
-	if ( ! mcup_puede( $rol, $col, 'w' ) || 'planillero' === $rol ) {
+	if ( ! mcup_puede( $rol, $col, 'w' ) || ( 'planillero' === $rol && ! mcup_tiene_permisos_propios() ) ) {
 		return false;
 	}
 	if ( 'escuela' === $rol ) {
@@ -479,7 +485,7 @@ function mcup_puede_archivo( $fid ) {
 		}
 	}
 	$rol = mcup_rol();
-	if ( in_array( $rol, array( 'admin', 'carga', 'inscripciones' ), true ) ) {
+	if ( 'admin' === $rol || ( $rol && 'escuela' !== $rol && ( mcup_puede( $rol, 'escuelas', 'w' ) || mcup_puede( $rol, 'jugadores', 'w' ) || mcup_puede( $rol, 'documentos', 'w' ) ) ) ) {
 		return true;
 	}
 	if ( ! $rol ) {
@@ -574,7 +580,7 @@ function mcup_rest_snapshot() {
 	}
 	return array(
 		'rev'  => (int) get_option( 'mcup_rev', 0 ),
-		'me'   => array( 'id' => (string) $u->ID, 'name' => $u->display_name, 'rol' => mcup_rol_label( $rol ), 'escuela' => mcup_mi_escuela() ),
+		'me'   => mcup_me_conf( $rol ),
 		'cfg'  => mcup_get( 'config', 'torneo' ),
 		'cols' => $cols,
 	);
@@ -677,7 +683,7 @@ function mcup_set_rol_por_label( $uid, $label ) {
 
 function mcup_rest_upload( WP_REST_Request $req ) {
 	$rol = mcup_rol();
-	if ( ! in_array( $rol, array( 'admin', 'carga', 'inscripciones', 'escuela' ), true ) ) {
+	if ( ! mcup_puede_subir( $rol ) ) {
 		return new WP_Error( 'mcup_forbidden', 'Tu rol no puede subir archivos.', array( 'status' => 403 ) );
 	}
 	$files = $req->get_file_params();

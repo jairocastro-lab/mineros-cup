@@ -31,7 +31,7 @@ function mcup_servir_intranet() {
 		'nonce' => wp_create_nonce( 'wp_rest' ),
 		'home'  => home_url( '/' ),
 		'plazos' => array( 'nomina' => mcup_nomina_hasta(), 'nominaTxt' => mcup_fecha_txt( mcup_nomina_hasta() ), 'abierta' => mcup_nomina_abierta() ),
-		'me'    => array( 'id' => (string) $u->ID, 'name' => $u->display_name, 'rol' => mcup_rol_label( $rol ), 'escuela' => mcup_mi_escuela() ),
+		'me'    => mcup_me_conf( $rol ),
 	);
 	$html = (string) file_get_contents( MCUP_DIR . 'assets/intranet.html' );
 	$html = str_replace( '__MCUP__', wp_json_encode( $conf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ), $html );

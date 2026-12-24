@@ -80,7 +80,7 @@ function mcup_registro_shortcode() {
 	?>
 	<div class="mcup mcup-form">
 		<h2>Acceso a la intranet</h2>
-		<p>Para la organización, el staff y los delegados de escuelas ya inscritas. La organización aprueba cada solicitud antes de activarla.</p>
+		<p>Para la organización, el staff y los delegados de escuelas ya inscritas. Indica tu rol: la organización revisa cada solicitud y decide qué secciones de la intranet puedes ver y editar.</p>
 		<?php $insc = get_option( 'mcup_insc_page_url', '' ); if ( $insc && function_exists( 'mcup_insc_abiertas' ) && mcup_insc_abiertas() ) : ?>
 		<p class="mc-callout"><strong>¿Quieres inscribir a tu escuela?</strong> No necesitas este formulario: <a href="<?php echo esc_url( $insc ); ?>">usa la inscripción de escuelas</a>. Ahí registras equipos, jugadores y adultos, y la cuenta del encargado se crea sola.</p>
 		<?php endif; ?>
@@ -92,8 +92,8 @@ function mcup_registro_shortcode() {
 			<p><label for="mcup_nombre">Nombre y apellido</label><input id="mcup_nombre" name="mcup_nombre" required value="<?php echo esc_attr( $vals['nombre'] ); ?>" autocomplete="name"></p>
 			<p><label for="mcup_correo">Correo</label><input id="mcup_correo" name="mcup_correo" type="email" required value="<?php echo esc_attr( $vals['correo'] ); ?>" autocomplete="email"></p>
 			<p><label for="mcup_telefono">Teléfono</label><input id="mcup_telefono" name="mcup_telefono" type="tel" value="<?php echo esc_attr( $vals['telefono'] ); ?>" autocomplete="tel"></p>
-			<p><label for="mcup_organizacion">Escuela de fútbol o cargo</label><input id="mcup_organizacion" name="mcup_organizacion" required value="<?php echo esc_attr( $vals['organizacion'] ); ?>"></p>
-			<p><label for="mcup_rol">Acceso que solicitas</label><select id="mcup_rol" name="mcup_rol"><?php echo $opts; // phpcs:ignore ?></select></p>
+			<p><label for="mcup_organizacion">Cargo o escuela (ej.: planillero, kinesióloga, Escuela Los Pumas)</label><input id="mcup_organizacion" name="mcup_organizacion" required value="<?php echo esc_attr( $vals['organizacion'] ); ?>"></p>
+			<p><label for="mcup_rol">Tu rol en el torneo</label><select id="mcup_rol" name="mcup_rol"><?php echo $opts; // phpcs:ignore ?></select><small class="mc-ayuda" id="mcup_rol_desc"></small></p><script>(function(){var d=<?php echo wp_json_encode( array_map( function ( $r ) { return $r[1]; }, mcup_roles_solicitables() ) ); ?>,s=document.getElementById("mcup_rol"),o=document.getElementById("mcup_rol_desc");function f(){o.textContent=d[s.value]||""}s.addEventListener("change",f);f()})();</script>
 			<p><label for="mcup_motivo">Comentario (opcional)</label><textarea id="mcup_motivo" name="mcup_motivo" rows="3"><?php echo esc_textarea( $vals['motivo'] ); ?></textarea></p>
 			<p class="mc-check"><label><input type="checkbox" name="mcup_acepto" value="1" required> Acepto que la organización use estos datos solo para gestionar la Mineros Summer Cup 2027.</label></p>
 			<p><button type="submit" class="mc-btn">Enviar solicitud</button></p>
@@ -170,10 +170,11 @@ function mcup_procesar_registro() {
 	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
 
 	$roles = mcup_roles();
+	$intra = get_option( 'mcup_intranet_page_url', '' );
 	wp_mail(
-		get_option( 'admin_email' ),
+		array_values( array_unique( array_filter( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ), 'is_email' ) ) ),
 		'Mineros Summer Cup: nueva solicitud de acceso',
-		sprintf( "%s (%s) pide acceso como %s.\nEscuela o cargo: %s\n\nRevisa y aprueba en: %s", $nombre, $correo, $roles[ $rol ][0], $org, admin_url( 'admin.php?page=mcup-accesos' ) )
+		sprintf( "%s (%s) pide acceso como %s.\nCargo o escuela: %s\n\nRevísala, apruébala y elige qué puede ver y editar en la intranet, sección Accesos: %s", $nombre, $correo, $roles[ $rol ][0], $org, $intra ? $intra . '#accesos' : admin_url( 'admin.php?page=mcup-accesos' ) )
 	);
 	return true;
 }
@@ -210,50 +211,16 @@ function mcup_accesos_acciones() {
 		return '';
 	}
 	check_admin_referer( 'mcup_accesos' );
-	$uid    = absint( $_POST['mcup_uid'] ?? 0 );
-	$accion = sanitize_key( $_POST['mcup_accion'] );
-	$rol    = sanitize_key( $_POST['mcup_rol'] ?? '' );
-	$user   = get_userdata( $uid );
-	if ( ! $user || user_can( $user, 'administrator' ) ) {
-		return '<div class="notice notice-error"><p>No se puede cambiar ese usuario.</p></div>';
+	$r = mcup_acceso_aplicar(
+		absint( $_POST['mcup_uid'] ?? 0 ),
+		sanitize_key( $_POST['mcup_accion'] ),
+		sanitize_key( $_POST['mcup_rol'] ?? '' ),
+		sanitize_text_field( wp_unslash( $_POST['mcup_esc'] ?? '' ) )
+	);
+	if ( is_wp_error( $r ) ) {
+		return '<div class="notice notice-error"><p>' . esc_html( $r->get_error_message() ) . '</p></div>';
 	}
-	$roles = mcup_roles();
-	if ( 'aprobar' === $accion && isset( $roles[ $rol ] ) ) {
-		$was = mcup_estado( $uid );
-		$user->set_role( $rol );
-		if ( 'mcup_escuela' === $rol ) {
-			$eid = sanitize_text_field( wp_unslash( $_POST['mcup_esc'] ?? '' ) );
-			if ( '' === $eid || 'nueva' === $eid || ! mcup_get( 'escuelas', $eid ) ) {
-				$eid = 'es' . strtolower( wp_generate_password( 10, false ) );
-				mcup_put( 'escuelas', $eid, array(
-					'nombre'    => get_user_meta( $uid, 'mcup_organizacion', true ) ?: $user->display_name,
-					'encargado' => $user->display_name,
-					'telefono'  => get_user_meta( $uid, 'mcup_telefono', true ),
-					'email'     => $user->user_email,
-					'estado'    => 'Interesada',
-					'act'       => time() * 1000,
-				) );
-			}
-			update_user_meta( $uid, 'mcup_escuela_id', $eid );
-		}
-		update_user_meta( $uid, 'mcup_estado', 'activo' );
-		update_user_meta( $uid, 'mcup_aprobado_por', get_current_user_id() );
-		if ( 'activo' !== $was ) {
-			wp_new_user_notification( $uid, null, 'user' );
-		}
-		return '<div class="notice notice-success"><p>' . esc_html( $user->display_name ) . ' quedó como ' . esc_html( $roles[ $rol ][0] ) . '.' . ( 'activo' !== $was ? ' Le enviamos un correo para crear su contraseña.' : '' ) . '</p></div>';
-	}
-	if ( 'rechazar' === $accion ) {
-		$user->set_role( 'mcup_pendiente' );
-		update_user_meta( $uid, 'mcup_estado', 'rechazado' );
-		return '<div class="notice notice-warning"><p>Se rechazó la solicitud de ' . esc_html( $user->display_name ) . '.</p></div>';
-	}
-	if ( 'quitar' === $accion ) {
-		$user->set_role( 'mcup_pendiente' );
-		update_user_meta( $uid, 'mcup_estado', 'rechazado' );
-		return '<div class="notice notice-warning"><p>Se quitó el acceso a ' . esc_html( $user->display_name ) . '.</p></div>';
-	}
-	return '';
+	return '<div class="notice notice-success"><p>' . esc_html( $r['msg'] ) . ' Los permisos por sección se ajustan en la intranet, sección Accesos.</p></div>';
 }
 
 function mcup_accesos_page() {

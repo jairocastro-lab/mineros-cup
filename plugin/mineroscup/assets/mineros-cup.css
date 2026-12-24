@@ -281,3 +281,4 @@ body.mcup-pagina .mcup-main:has([data-mcup]){background:#fff}
  .mcup .mc-hero-foto .mc-txt{max-width:none;padding-top:8px}
 }
 @media(max-width:820px){.mcup .mt-links{gap:18px}.mcup .mt-links a{flex:none}}
+.mcup .mc-ayuda{display:block;color:#666;font-size:14px;margin-top:4px}

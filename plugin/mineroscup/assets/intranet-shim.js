@@ -17,7 +17,7 @@ function emit(){
 }
 function poll(){
   if(busy)return Promise.resolve();busy=true;
-  return api('snapshot').then(function(j){var ch=!last||j.rev!==last.rev||JSON.stringify(j.me)!==JSON.stringify(last.me);last=j;if(ch)emit()}).catch(function(e){if(e.code==='http_401'||e.code==='rest_forbidden'){location.reload()}}).then(function(){busy=false});
+  return api('snapshot').then(function(j){var ch=!last||j.rev!==last.rev||JSON.stringify(j.me)!==JSON.stringify(last.me);last=j;if(j.me)M.me=Object.assign(M.me||{},j.me);if(ch)emit()}).catch(function(e){if(e.code==='http_401'||e.code==='rest_forbidden'){location.reload()}}).then(function(){busy=false});
 }
 var first=null;
 function start(){if(timer)return first;first=poll();timer=setInterval(function(){if(!document.hidden)poll()},8000);return first}
@@ -51,10 +51,11 @@ var mcp={callTool:function(server,tool,input){
   if(tool!=='send_message'){var e=new Error('En el sitio web no hay borradores: usa Enviar o Copiar direcciones.');e.code='no_drafts';return Promise.reject(e)}
   return api('mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
 }};
+window.MCUPAPI=api;
 window.claude={use:function(name){
   if(name==='db')return Promise.resolve(db);
   if(name==='user')return Promise.resolve(user);
-  if(name==='assets')return Promise.resolve(['Administrador','Carga de datos','Inscripciones','Escuela'].indexOf(M.me&&M.me.rol)>-1?assets:null);
+  if(name==='assets')return Promise.resolve(M.me&&(M.me.subir||['Administrador','Escuela'].indexOf(M.me.rol)>-1)?assets:null);
   if(name==='downloads')return Promise.resolve(downloads);
   if(name==='mcp')return Promise.resolve(M.me&&M.me.rol==='Administrador'?mcp:null);
   return Promise.resolve(null);

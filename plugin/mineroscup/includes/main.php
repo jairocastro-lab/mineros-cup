@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.7.3' );
+define( 'MCUP_VERSION', '2.8.0' );
 define( 'MCUP_CORREO_TORNEO', 'torneo@lotaschwager.cl' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
@@ -14,6 +14,7 @@ define( 'MCUP_SECTIONS', 'cabecera,cifras,inscripcion,fixture,resultados,avisos,
 
 require_once MCUP_DIR . 'includes/acceso.php';
 require_once MCUP_DIR . 'includes/datos.php';
+require_once MCUP_DIR . 'includes/permisos.php';
 require_once MCUP_DIR . 'includes/app.php';
 require_once MCUP_DIR . 'includes/inscripcion.php';
 require_once MCUP_DIR . 'includes/plantilla.php';

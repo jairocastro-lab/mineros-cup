@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.6.0' );
+define( 'MCUP_VERSION', '2.6.1' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -27,6 +27,7 @@ function mcup_activate() {
 	mcup_migrar_251();
 	mcup_migrar_252();
 	mcup_migrar_260();
+	mcup_migrar_261();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -252,6 +253,50 @@ function mcup_migrar_260() {
 		}
 	}
 	update_option( 'mcup_mig_260', current_time( 'mysql' ), false );
+}
+
+/**
+ * 2.6.1: Sub 15 con 6 equipos; Sub 13 a las 14:15 y 15:30; cancha completa de 16:45 a 21:50 para
+ * Sub 15 y Sub 17 (Jairo, 24-dic). Son 684 niños. Solo cambia lo que sigue con el valor anterior.
+ */
+function mcup_migrar_261() {
+	if ( get_option( 'mcup_mig_261' ) ) {
+		return;
+	}
+	$cfg = mcup_get( 'config', 'torneo' );
+	if ( is_array( $cfg ) ) {
+		$cambios = array(
+			's13' => array( 'ventanas' => array( '15:00-17:00', '14:15-16:45' ) ),
+			's15' => array( 'ventanas' => array( '18:00-20:00', '16:45-19:15' ), 'equiposPlan' => array( 12, 6 ), 'grupos' => array( 2, 1 ) ),
+			's17' => array( 'ventanas' => array( '20:00-22:00', '19:15-21:50' ) ),
+		);
+		foreach ( (array) ( $cfg['cats'] ?? array() ) as $i => $c ) {
+			foreach ( $cambios[ $c['id'] ?? '' ] ?? array() as $f => $par ) {
+				if ( isset( $c[ $f ] ) && $c[ $f ] == $par[0] ) { // phpcs:ignore
+					$cfg['cats'][ $i ][ $f ] = $par[1];
+				}
+			}
+		}
+		if ( ! empty( $cfg['supuestos'] ) ) {
+			$cfg['supuestos'] = str_replace( '12 equipos por categoría y 6 en Sub 17 (792 niños)', '12 equipos en Sub 9, Sub 11 y Sub 13, y 6 en Sub 15 y Sub 17 (684 niños); Sub 13 juega a las 14:15 y 15:30, y la cancha completa se usa de 16:45 a 21:50 para Sub 15 y Sub 17 (24-dic)', $cfg['supuestos'] );
+		}
+		mcup_put( 'config', 'torneo', $cfg );
+	}
+	$items = array(
+		'pg01' => array( array( 3168, '792 niños × 4 días; sponsor' ), array( 2736, '684 niños × 4 días; sponsor' ) ),
+		'pg02' => array( array( 792, '792 niños; sponsor' ), array( 684, '684 niños; sponsor' ) ),
+		'pg11' => array( array( 816, '792 jugadores + 24 representantes (2 por escuela); precio $1.500 es supuesto' ), array( 708, '684 jugadores + 24 representantes (2 por escuela); precio $1.500 es supuesto' ) ),
+		'pi0'  => array( array( 792, '792 niños × $20.000 (proyección con cupos llenos)' ), array( 684, '684 niños × $20.000 (proyección con cupos llenos)' ) ),
+	);
+	foreach ( $items as $id => $par ) {
+		$d = mcup_get( 'presupuesto', $id );
+		if ( is_array( $d ) && (int) ( $d['cant'] ?? 0 ) === $par[0][0] && in_array( (string) ( $d['nota'] ?? '' ), array( $par[0][1], str_replace( '$20.000', '$15.000', $par[0][1] ) ), true ) ) {
+			$d['cant'] = $par[1][0];
+			$d['nota'] = $par[1][1];
+			mcup_put( 'presupuesto', $id, $d );
+		}
+	}
+	update_option( 'mcup_mig_261', current_time( 'mysql' ), false );
 }
 
 function mcup_crear_paginas() {
@@ -520,6 +565,7 @@ function mcup_register_settings() {
 	register_setting( 'mcup', 'mcup_insc_cierre', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
 	register_setting( 'mcup', 'mcup_insc_hasta', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => MCUP_INSC_HASTA ) );
 	register_setting( 'mcup', 'mcup_nomina_hasta', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => MCUP_NOMINA_HASTA ) );
+	register_setting( 'mcup', 'mcup_cupos_modo', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'espera' ) );
 	register_setting( 'mcup', 'mcup_diseno', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => 'completa' ) );
 	register_setting( 'mcup', 'mcup_ciudad', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => 'Coronel, Región del Biobío' ) );
 	foreach ( array( 'mcup_c_correo', 'mcup_c_instagram', 'mcup_c_whatsapp' ) as $o ) {
@@ -570,6 +616,8 @@ function mcup_settings_page() {
 				<p><label for="mcup_insc_hasta">Último día para inscribirse</label><br><input type="date" id="mcup_insc_hasta" name="mcup_insc_hasta" value="<?php echo esc_attr( mcup_insc_hasta() ); ?>"> <span class="description">Después de ese día el formulario se cierra solo.</span></p>
 				<p><label for="mcup_nomina_hasta">Último día para cambiar nóminas</label><br><input type="date" id="mcup_nomina_hasta" name="mcup_nomina_hasta" value="<?php echo esc_attr( mcup_nomina_hasta() ); ?>"> <span class="description">Hasta ese día cada escuela edita sus jugadores y adultos en la intranet. Después solo la organización.</span></p>
 				<p><label for="mcup_insc_cierre">Texto del plazo (opcional)</label><br><input class="regular-text" id="mcup_insc_cierre" name="mcup_insc_cierre" placeholder="<?php echo esc_attr( 'hasta el ' . mcup_fecha_txt( mcup_insc_hasta() ) ); ?>" value="<?php echo esc_attr( get_option( 'mcup_insc_cierre', '' ) ); ?>"> <span class="description">Si lo dejas vacío se arma con la fecha de arriba.</span></p></td></tr>
+				<tr><th scope="row"><label for="mcup_cupos_modo">Cupos por categoría</label></th>
+				<td><select id="mcup_cupos_modo" name="mcup_cupos_modo"><?php foreach ( array( 'espera' => 'Por orden de inscripción; al llenarse, lista de espera', 'cerrar' => 'Por orden de inscripción; al llenarse, se cierra la categoría', 'libre' => 'Sin tope: la organización elige después' ) as $k => $l ) : ?><option value="<?php echo esc_attr( $k ); ?>"<?php selected( mcup_cupos_modo(), $k ); ?>><?php echo esc_html( $l ); ?></option><?php endforeach; ?></select><p class="description">El cupo de cada categoría es "Equipos planificados" en la configuración de la intranet (hoy 6 en Sub 15 y Sub 17).</p></td></tr>
 				<tr><th scope="row"><label for="mcup_insc_page_url">Página de inscripción</label></th>
 				<td><input type="url" class="large-text" id="mcup_insc_page_url" name="mcup_insc_page_url" value="<?php echo esc_attr( get_option( 'mcup_insc_page_url', '' ) ); ?>"><p class="description">Donde está [mineros_cup_inscripcion]. A ella lleva el botón “Inscribe a tu escuela”.</p></td></tr>
 				<?php mcup_pago_ajustes_html(); ?>

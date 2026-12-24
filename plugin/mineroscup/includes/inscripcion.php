@@ -24,6 +24,30 @@ function mcup_insc_docs() {
 	);
 }
 
+/** Cuántos equipos ya ocupan cupo en cada categoría (sin escuelas retiradas ni equipos en lista de espera). */
+function mcup_cupos_usados() {
+	$ret = array();
+	foreach ( mcup_all( 'escuelas' ) as $e ) {
+		if ( 'Retirada' === ( $e['estado'] ?? '' ) ) {
+			$ret[ $e['id'] ] = true;
+		}
+	}
+	$n = array();
+	foreach ( mcup_all( 'equipos' ) as $q ) {
+		if ( empty( $q['espera'] ) && empty( $ret[ $q['escuela'] ?? '' ] ) ) {
+			$c       = (string) ( $q['cat'] ?? '' );
+			$n[ $c ] = ( $n[ $c ] ?? 0 ) + 1;
+		}
+	}
+	return $n;
+}
+
+/** espera: los que llegan con la categoría llena quedan en lista de espera; cerrar: no se puede marcar; libre: sin tope. */
+function mcup_cupos_modo() {
+	$m = (string) get_option( 'mcup_cupos_modo', 'espera' );
+	return in_array( $m, array( 'espera', 'cerrar', 'libre' ), true ) ? $m : 'espera';
+}
+
 function mcup_insc_roles_adulto() {
 	return array( 'Entrenador o DT', 'Ayudante técnico', 'Delegado', 'Preparador físico', 'Kinesiólogo o paramédico' );
 }
@@ -117,6 +141,7 @@ function mcup_ruts_inscritos( $excepto_id = '' ) {
 function mcup_insc_config() {
 	$cfg  = mcup_get( 'config', 'torneo' );
 	$cats = array();
+	$usados = mcup_cupos_usados();
 	foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
 		$cats[] = array(
 			'id'       => $c['id'],
@@ -125,6 +150,8 @@ function mcup_insc_config() {
 			'sistema'  => $c['sistema'] ?? '',
 			'max'      => (int) ( $c['inscMax'] ?? 0 ),
 			'anoHasta' => (int) ( $c['anoHasta'] ?? 0 ),
+			'cupos'    => 'libre' === mcup_cupos_modo() ? 0 : (int) ( $c['equiposPlan'] ?? 0 ),
+			'usados'   => (int) ( $usados[ $c['id'] ] ?? 0 ),
 		);
 	}
 	$bases = array();
@@ -144,6 +171,7 @@ function mcup_insc_config() {
 		'sede'      => $cfg['sede'] ?? '',
 		'dias'      => array_values( (array) ( $cfg['dias'] ?? array() ) ),
 		'cats'      => $cats,
+		'cuposModo' => mcup_cupos_modo(),
 		'maxAdult'  => MCUP_MAX_ADULTOS,
 		'maxMB'     => MCUP_INSC_MAX_MB,
 		'roles'     => mcup_insc_roles_adulto(),
@@ -379,6 +407,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	$equipos   = array();
 	$ruts      = array();
 	$inscritos = mcup_ruts_inscritos();
+	$usados_cat = mcup_cupos_usados();
 	foreach ( (array) ( $d['equipos'] ?? array() ) as $q ) {
 		$cid = sanitize_key( $q['cat'] ?? '' );
 		if ( ! isset( $cats[ $cid ] ) ) {
@@ -390,6 +419,11 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 		}
 		$cn      = $cats[ $cid ]['nombre'] ?? $cid;
 		$max     = (int) ( $cats[ $cid ]['inscMax'] ?? 0 );
+		$cupo    = 'libre' === mcup_cupos_modo() ? 0 : (int) ( $cats[ $cid ]['equiposPlan'] ?? 0 );
+		$lleno   = $cupo && (int) ( $usados_cat[ $cid ] ?? 0 ) >= $cupo;
+		if ( $lleno && 'cerrar' === mcup_cupos_modo() ) {
+			$err[] = $cn . ': los ' . $cupo . ' cupos ya están completos. Desmarca esa categoría.';
+		}
 		$adultos = array();
 		foreach ( array_slice( (array) ( $q['adultos'] ?? array() ), 0, 50 ) as $a ) {
 			if ( '' === $t( $a['nombre'] ?? '' ) ) {
@@ -466,6 +500,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 			'camiseta'  => $t( $q['camiseta'] ?? '', 80 ),
 			'adultos'   => $adultos,
 			'jugadores' => $jug,
+			'espera'    => $lleno && 'espera' === mcup_cupos_modo(),
 		);
 	}
 	if ( ! $equipos ) {
@@ -490,8 +525,12 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	}
 	$reg['ficha'] = array( 'estado' => 'Recibido', 'fecha' => current_time( 'Y-m-d' ), 'nota' => 'Ficha completada en la inscripción en línea.' );
 	$nj           = 0;
+	$nj_pago      = 0; // los equipos en lista de espera no pagan hasta tener cupo
 	foreach ( $equipos as $q ) {
 		$nj += count( $q['jugadores'] );
+		if ( empty( $q['espera'] ) ) {
+			$nj_pago += count( $q['jugadores'] );
+		}
 	}
 	if ( $nj ) {
 		$reg['nomina'] = array( 'estado' => 'Recibido', 'fecha' => current_time( 'Y-m-d' ), 'nota' => $nj . ' jugadores cargados en la inscripción en línea.' );
@@ -568,6 +607,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 			'telefono' => $a0['telefono'],
 			'email'    => $a0['email'],
 			'adultos'  => $q['adultos'],
+			'espera'   => ! empty( $q['espera'] ),
 			'grupo'    => '',
 			'act'      => $ahora,
 		) );
@@ -579,7 +619,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 		foreach ( $q['jugadores'] as $j ) {
 			mcup_put( 'jugadores', 'ju' . strtolower( wp_generate_password( 10, false ) ), array_merge( $j, array( 'equipo' => $qid, 'autorizacion' => false, 'ficha' => false, 'pago' => false, 'credencial' => false, 'act' => $ahora ) ) );
 		}
-		$resumen[] = sprintf( '- %s: %d jugadores, %d adultos', $cats[ $q['cat'] ]['nombre'] ?? $q['cat'], count( $q['jugadores'] ), count( $q['adultos'] ) );
+		$resumen[] = sprintf( '- %s: %d jugadores, %d adultos', $cats[ $q['cat'] ]['nombre'] ?? $q['cat'], count( $q['jugadores'] ), count( $q['adultos'] ) ) . ( ! empty( $q['espera'] ) ? ' (LISTA DE ESPERA: los cupos de esta categoría estaban completos; te avisaremos si se libera uno)' : '' );
 	}
 	foreach ( $reg as $r ) {
 		if ( ! empty( $r['asset'] ) ) {
@@ -598,7 +638,7 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	$intra  = get_option( 'mcup_intranet_page_url', '' );
 	$cuota    = (int) ( $cfg['cuota'] ?? 0 );
 	$pago_url = function_exists( 'mcup_pago_page_url' ) ? mcup_pago_page_url() : '';
-	$pago_txt = $cuota ? "\n\nPago de la inscripción: " . $nj . ' jugadores × ' . mcup_plata( $cuota ) . ' = ' . mcup_plata( $nj * $cuota ) . '. Usa tu número ' . $folio . ' como referencia' . ( $pago_url ? ' y sube el comprobante en ' . $pago_url : '' ) . '.' : '';
+	$pago_txt = $cuota && $nj_pago ? "\n\nPago de la inscripción: " . $nj_pago . ' jugadores × ' . mcup_plata( $cuota ) . ' = ' . mcup_plata( $nj_pago * $cuota ) . '. Usa tu número ' . $folio . ' como referencia' . ( $pago_url ? ' y sube el comprobante en ' . $pago_url : '' ) . '.' : '';
 	wp_mail(
 		$correo,
 		$torneo . ': recibimos la inscripción de ' . $nom . ' (' . $folio . ')',
@@ -611,5 +651,5 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 		$nom . ' (' . $t( $e['comuna'] ) . ") se inscribió en línea.\nEncargado: " . $t( $c['nombre'] ) . ' · ' . $correo . ' · ' . $t( $c['telefono'], 40 ) . "\n\n" . implode( "\n", $resumen ) . "\n\nRevisa la ficha en la intranet (Escuelas y equipos) y aprueba la cuenta del encargado en " . admin_url( 'admin.php?page=mcup-accesos' ) . ( 'existe' === $cuenta ? "\n\nOjo: ese correo ya tenía cuenta en el sitio. Asócialo a la escuela desde Mineros Summer Cup > Accesos." : '' )
 	);
 
-	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom, 'correo' => $correo, 'cuenta' => $cuenta, 'jugadores' => $nj, 'total' => $cuota * $nj );
+	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom, 'correo' => $correo, 'cuenta' => $cuenta, 'jugadores' => $nj_pago, 'total' => $cuota * $nj_pago, 'espera' => array_values( array_map( function ( $q ) use ( $cats ) { return $cats[ $q['cat'] ]['nombre'] ?? $q['cat']; }, array_filter( $equipos, function ( $q ) { return ! empty( $q['espera'] ); } ) ) ) );
 }

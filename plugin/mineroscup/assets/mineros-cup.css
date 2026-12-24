@@ -256,3 +256,4 @@ body.mcup-pagina .mcup-main:has([data-mcup]){background:#fff}
 .mcup-pago .mp-ok{background:#eaf6ee;border:1px solid #b9dfc5;border-radius:12px;padding:16px}
 .mcup-pago .mp-ok h3{color:#1f6b3a}
 .mcup-pago .mc-ghost{background:#fff;border:1.5px solid #141414;color:#141414}
+.mcup-insc .mi-cupo{display:block;margin-top:2px;color:#1f6b3a;font-weight:600}.mcup-insc .mi-cupo.mi-lleno{color:#b3261e}

@@ -275,6 +275,23 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes inscribir equipos de tu escuela.', array( 'status' => 403 ) );
 			}
 			$data['grupo'] = $prev['grupo'] ?? '';
+			if ( $prev ) {
+				$data['espera'] = ! empty( $prev['espera'] ); // solo la organización saca a un equipo de la lista de espera
+			} else {
+				$cfg  = mcup_get( 'config', 'torneo' );
+				$cupo = 0;
+				foreach ( (array) ( $cfg['cats'] ?? array() ) as $c ) {
+					if ( ( $c['id'] ?? '' ) === ( $data['cat'] ?? '' ) ) {
+						$cupo = (int) ( $c['equiposPlan'] ?? 0 );
+					}
+				}
+				$usados = mcup_cupos_usados();
+				$lleno  = 'libre' !== mcup_cupos_modo() && $cupo && (int) ( $usados[ $data['cat'] ?? '' ] ?? 0 ) >= $cupo;
+				if ( $lleno && 'cerrar' === mcup_cupos_modo() ) {
+					return new WP_Error( 'mcup_cupos', 'Los cupos de esa categoría ya están completos.', array( 'status' => 400 ) );
+				}
+				$data['espera'] = $lleno;
+			}
 			$data         = mcup_proteger_adultos( $data, $prev );
 			if ( is_wp_error( $data ) ) {
 				return $data;

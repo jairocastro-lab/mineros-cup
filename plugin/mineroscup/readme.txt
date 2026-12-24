@@ -1,5 +1,5 @@
 === Mineros Summer Cup ===
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -58,7 +58,8 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==
-2.6.0: nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.
+2.6.1: Sub 15 con 6 equipos; Sub 13 a las 14:15 y 15:30 y cancha completa de 16:45 a 21:50 para Sub 15 y Sub 17; presupuesto con 684 niños (se actualiza solo si no se había editado).
+2.6.0: nombre oficial Mineros Summer Cup 2027; nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.
 2.5.2: la cuota pasa a $20.000 por niño y los kinesiólogos a 1 en la mañana y 1 en la tarde (8 turnos) (configuración y presupuesto se actualizan solos si decían $15.000).
 2.5.1: la intranet ocupa siempre toda la ventana aunque el tema u otro plugin agregue estilos o contenido antes; los montos grandes caben en sus tarjetas; el presupuesto y la configuración se ponen al día con 4 días y 792 niños, sin tocar lo que el club ya editó.
 2.5.0: el torneo pasa a 4 días, del jueves 14 al domingo 17 de enero de 2027 (se actualiza la configuración y el aviso de fechas al actualizar).

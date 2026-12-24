@@ -153,6 +153,7 @@ function mcup_insc_config() {
 		'cierre'    => mcup_insc_cierre_txt(),
 		'nomina'    => mcup_nomina_hasta() ? mcup_fecha_txt( mcup_nomina_hasta() ) : '',
 		'cuota'     => (int) ( $cfg['cuota'] ?? 0 ),
+		'pago'      => function_exists( 'mcup_pago_page_url' ) ? mcup_pago_page_url() : '',
 		'tolNinas'  => (int) ( $cfg['toleranciaNinas'] ?? 0 ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
 		'sitio'     => get_option( 'mcup_page_id' ) ? get_permalink( get_option( 'mcup_page_id' ) ) : home_url( '/' ),
@@ -220,7 +221,16 @@ function mcup_insc_archivo( WP_REST_Request $req ) {
 	if ( empty( $files['file'] ) || ! empty( $files['file']['error'] ) ) {
 		return new WP_Error( 'mcup_bad', 'No llegó el archivo. Puede ser muy pesado: usa uno de hasta ' . MCUP_INSC_MAX_MB . ' MB.', array( 'status' => 400 ) );
 	}
-	$f   = $files['file'];
+	$g = mcup_insc_guardar_archivo( $files['file'], array( 'borrador' => $hash ) );
+	if ( is_wp_error( $g ) ) {
+		return $g;
+	}
+	mcup_insc_limpiar_borradores();
+	return $g;
+}
+
+/** Valida y guarda en la carpeta privada un PDF o imagen subido. Devuelve id y nombre, o un error. */
+function mcup_insc_guardar_archivo( $f, $extra = array() ) {
 	$ok  = array( 'pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' );
 	$ext = strtolower( pathinfo( $f['name'], PATHINFO_EXTENSION ) );
 	$chk = wp_check_filetype_and_ext( $f['tmp_name'], $f['name'], $ok );
@@ -236,8 +246,7 @@ function mcup_insc_archivo( WP_REST_Request $req ) {
 	if ( ! move_uploaded_file( $f['tmp_name'], $dir . '/' . $file ) && ! rename( $f['tmp_name'], $dir . '/' . $file ) ) {
 		return new WP_Error( 'mcup_bad', 'No se pudo guardar el archivo.', array( 'status' => 500 ) );
 	}
-	update_option( 'mcup_file_' . $fid, array( 'file' => $file, 'name' => sanitize_file_name( $f['name'] ), 'type' => $ok[ $ext ], 'by' => get_current_user_id(), 'at' => time(), 'borrador' => $hash ), false );
-	mcup_insc_limpiar_borradores();
+	update_option( 'mcup_file_' . $fid, array( 'file' => $file, 'name' => sanitize_file_name( $f['name'] ), 'type' => $ok[ $ext ], 'by' => get_current_user_id(), 'at' => time() ) + $extra, false );
 	return array( 'id' => $fid, 'name' => sanitize_file_name( $f['name'] ) );
 }
 
@@ -587,10 +596,13 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	/* Correos */
 	$torneo = $cfg['nombre'] ?? 'Copa de Verano Mineros Cup';
 	$intra  = get_option( 'mcup_intranet_page_url', '' );
+	$cuota    = (int) ( $cfg['cuota'] ?? 0 );
+	$pago_url = function_exists( 'mcup_pago_page_url' ) ? mcup_pago_page_url() : '';
+	$pago_txt = $cuota ? "\n\nPago de la inscripción: " . $nj . ' jugadores × ' . mcup_plata( $cuota ) . ' = ' . mcup_plata( $nj * $cuota ) . '. Usa tu número ' . $folio . ' como referencia' . ( $pago_url ? ' y sube el comprobante en ' . $pago_url : '' ) . '.' : '';
 	wp_mail(
 		$correo,
 		$torneo . ': recibimos la inscripción de ' . $nom . ' (' . $folio . ')',
-		"Hola " . $t( $c['nombre'] ) . ",\n\nRecibimos la inscripción de " . $nom . " en la " . $torneo . ". Tu número de inscripción es " . $folio . ".\n\n" . implode( "\n", $resumen ) . "\n\nQué sigue:\n1. La organización revisa los datos y documentos.\n2. Cuando la aprueben te llegará otro correo para crear tu contraseña.\n3. Con ella entras a la intranet" . ( $intra ? ' (' . $intra . ')' : '' ) . " para completar la nómina, subir documentos pendientes y ver el fixture.\n\nSi necesitas corregir algo antes, responde este correo o escribe a la organización.\n\nClub Deportes Lota Schwager"
+		"Hola " . $t( $c['nombre'] ) . ",\n\nRecibimos la inscripción de " . $nom . " en la " . $torneo . ". Tu número de inscripción es " . $folio . ".\n\n" . implode( "\n", $resumen ) . $pago_txt . "\n\nQué sigue:\n1. La organización revisa los datos y documentos.\n2. Cuando la aprueben te llegará otro correo para crear tu contraseña.\n3. Con ella entras a la intranet" . ( $intra ? ' (' . $intra . ')' : '' ) . " para completar la nómina, subir documentos pendientes y ver el fixture.\n\nSi necesitas corregir algo antes, responde este correo o escribe a la organización.\n\nClub Deportes Lota Schwager"
 	);
 	$dest = array_filter( array_unique( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ) ), 'is_email' );
 	wp_mail(
@@ -599,5 +611,5 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 		$nom . ' (' . $t( $e['comuna'] ) . ") se inscribió en línea.\nEncargado: " . $t( $c['nombre'] ) . ' · ' . $correo . ' · ' . $t( $c['telefono'], 40 ) . "\n\n" . implode( "\n", $resumen ) . "\n\nRevisa la ficha en la intranet (Escuelas y equipos) y aprueba la cuenta del encargado en " . admin_url( 'admin.php?page=mcup-accesos' ) . ( 'existe' === $cuenta ? "\n\nOjo: ese correo ya tenía cuenta en el sitio. Asócialo a la escuela desde Mineros Cup > Accesos." : '' )
 	);
 
-	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom, 'correo' => $correo, 'cuenta' => $cuenta );
+	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom, 'correo' => $correo, 'cuenta' => $cuenta, 'jugadores' => $nj, 'total' => $cuota * $nj );
 }

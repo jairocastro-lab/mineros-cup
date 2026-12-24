@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.5.1' );
+define( 'MCUP_VERSION', '2.6.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -16,6 +16,7 @@ require_once MCUP_DIR . 'includes/datos.php';
 require_once MCUP_DIR . 'includes/app.php';
 require_once MCUP_DIR . 'includes/inscripcion.php';
 require_once MCUP_DIR . 'includes/plantilla.php';
+require_once MCUP_DIR . 'includes/pago.php';
 
 function mcup_activate() {
 	mcup_install_roles();
@@ -24,13 +25,14 @@ function mcup_activate() {
 	mcup_migrar_240();
 	mcup_migrar_250();
 	mcup_migrar_251();
+	mcup_migrar_252();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
 
 /** Crea /mineroscup (sitio público), /mineroscup/registro e /intranetmineroscup si no existen. */
 /**
- * Reglas confirmadas por el club el 22-dic-2026 (una sola vez por sitio): cuota $15.000, máximos de
+ * Reglas confirmadas por el club el 22-dic-2026 (una sola vez por sitio): cuota $20.000 (era $15.000 hasta el 24-dic), máximos de
  * jugadores 12/12/15/18/18, Sub 9 = nacidos 2018-2019 y niñas con 1 año más. No toca las fechas del torneo.
  */
 function mcup_migrar_240() {
@@ -50,7 +52,7 @@ function mcup_migrar_240() {
 				$cfg['cats'][ $i ]['anoHasta'] = 2019;
 			}
 		}
-		$cfg['cuota']           = 15000;
+		$cfg['cuota']           = 20000;
 		$cfg['toleranciaNinas'] = 1;
 		mcup_put( 'config', 'torneo', $cfg );
 	}
@@ -174,6 +176,38 @@ function mcup_mig_campos( $doc, $viejo, $nuevo, $solo = null ) {
 	return array( 'doc' => $doc, 'cambio' => $cambio, 'saltados' => $saltados );
 }
 
+/** 2.5.2: Jairo dejó la cuota en $20.000 por niño (24-dic). Solo cambia lo que todavía dice $15.000. */
+function mcup_migrar_252() {
+	if ( get_option( 'mcup_mig_252' ) ) {
+		return;
+	}
+	$cfg = mcup_get( 'config', 'torneo' );
+	if ( is_array( $cfg ) ) {
+		$cambio = false;
+		if ( 15000 === (int) ( $cfg['cuota'] ?? 0 ) ) {
+			$cfg['cuota'] = 20000;
+			$cambio       = true;
+		}
+		if ( ! empty( $cfg['supuestos'] ) && false !== strpos( $cfg['supuestos'], 'cuota $15.000' ) ) {
+			$cfg['supuestos'] = str_replace( 'cuota $15.000', 'cuota $20.000', $cfg['supuestos'] );
+			$cambio           = true;
+		}
+		if ( $cambio ) {
+			mcup_put( 'config', 'torneo', $cfg );
+		}
+	}
+	foreach ( mcup_all( 'presupuesto' ) as $d ) {
+		if ( 'Ingreso' === ( $d['tipo'] ?? '' ) && 15000 === (int) ( $d['unit'] ?? 0 ) && false !== stripos( (string) ( $d['item'] ?? '' ), 'cuota' ) ) {
+			$d['unit'] = 20000;
+			$d['nota'] = str_replace( '$15.000', '$20.000', (string) ( $d['nota'] ?? '' ) );
+			$id        = $d['id'];
+			unset( $d['id'] );
+			mcup_put( 'presupuesto', $id, $d );
+		}
+	}
+	update_option( 'mcup_mig_252', current_time( 'mysql' ), false );
+}
+
 function mcup_crear_paginas() {
 	$main = get_page_by_path( 'mineroscup' );
 	if ( ! $main ) {
@@ -186,6 +220,7 @@ function mcup_crear_paginas() {
 	update_option( 'mcup_page_id', $main->ID );
 	$hijas = array(
 		'inscripcion' => array( 'Inscribe a tu escuela', '[mineros_cup_inscripcion]', 'mcup_insc_page_url', 'mcup_insc_page_id' ),
+		'pago'        => array( 'Pago de inscripción', '[mineros_cup_pago]', 'mcup_pago_page_url', 'mcup_pago_page_id' ),
 		'registro'    => array( 'Acceso a la intranet', '[mineros_cup_registro]', 'mcup_registro_url', 'mcup_registro_page_id' ),
 	);
 	foreach ( $hijas as $slug => $def ) {
@@ -412,6 +447,7 @@ function mcup_shortcode( $atts ) {
 		'registro'  => get_option( 'mcup_registro_url', '' ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
 		'inscripcion' => mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '',
+		'pago'      => mcup_pago_page_url(),
 		'cierre'    => mcup_insc_cierre_txt(),
 		'plantilla' => function_exists( 'mcup_tpl_activa' ) && is_singular() && mcup_tpl_activa(),
 		'base'      => trailingslashit( dirname( (string) get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ) ),
@@ -471,6 +507,7 @@ function mcup_settings_page() {
 		<ul style="list-style:disc;margin-left:20px">
 			<li><code>[mineros_cup]</code>: sitio público del torneo.</li>
 			<li><code>[mineros_cup_inscripcion]</code>: inscripción en línea de escuelas (equipos, jugadores, adultos y documentos).</li>
+			<li><code>[mineros_cup_pago]</code>: pago de inscripción (cuota, cómo pagar y envío del comprobante).</li>
 			<li><code>[mineros_cup_registro]</code>: formulario para pedir acceso a la intranet (organización y staff).</li>
 			<li><code>[mineros_cup_intranet]</code>: entrada a la intranet (pide iniciar sesión).</li>
 		</ul>
@@ -489,6 +526,7 @@ function mcup_settings_page() {
 				<p><label for="mcup_insc_cierre">Texto del plazo (opcional)</label><br><input class="regular-text" id="mcup_insc_cierre" name="mcup_insc_cierre" placeholder="<?php echo esc_attr( 'hasta el ' . mcup_fecha_txt( mcup_insc_hasta() ) ); ?>" value="<?php echo esc_attr( get_option( 'mcup_insc_cierre', '' ) ); ?>"> <span class="description">Si lo dejas vacío se arma con la fecha de arriba.</span></p></td></tr>
 				<tr><th scope="row"><label for="mcup_insc_page_url">Página de inscripción</label></th>
 				<td><input type="url" class="large-text" id="mcup_insc_page_url" name="mcup_insc_page_url" value="<?php echo esc_attr( get_option( 'mcup_insc_page_url', '' ) ); ?>"><p class="description">Donde está [mineros_cup_inscripcion]. A ella lleva el botón “Inscribe a tu escuela”.</p></td></tr>
+				<?php mcup_pago_ajustes_html(); ?>
 				<tr><th scope="row"><label for="mcup_registro_url">Página de registro</label></th>
 				<td><input type="url" class="large-text" id="mcup_registro_url" name="mcup_registro_url" placeholder="https://www.lotaschwager.cl/registro-mineros-cup/" value="<?php echo esc_attr( get_option( 'mcup_registro_url', '' ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_intranet_page_url">Página de la intranet</label></th>

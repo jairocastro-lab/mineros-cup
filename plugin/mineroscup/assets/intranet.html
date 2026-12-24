@@ -133,7 +133,7 @@ nav{scrollbar-width:thin}
 {
 const VIEWS=[['panel','Panel'],['informes','Informes'],['escuelas','Escuelas y equipos'],['registro','Registro de equipos'],['jugadores','Jugadores'],['fixture','Fixture y programación'],['resultados','Resultados y tablas'],['premios','Goleadores y premios'],['staff','Árbitros y staff'],['credenciales','Credenciales'],['avisos','Avisos'],['correos','Correos'],['contactos','Contactos'],['documentos','Documentos y bases'],['presupuesto','Presupuesto y proveedores'],['tareas','Tareas'],['accesos','Accesos'],['config','Configuración']];
 const COLS=['escuelas','equipos','jugadores','partidos','staff','avisos','presupuesto','tareas','premios','contactos','correos','documentos','informes','accesos'];
-const DEF_CFG={nombre:'Copa de Verano Mineros Cup',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16','2027-01-17'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:15000,toleranciaNinas:1,pagoArbitro:20000,cats:[]};
+const DEF_CFG={nombre:'Copa de Verano Mineros Cup',sede:'Estadio Federico Schwager',dias:['2027-01-14','2027-01-15','2027-01-16','2027-01-17'],margen:15,desfase:15,maxDia:2,pg:3,pe:1,cuota:20000,toleranciaNinas:1,pagoArbitro:20000,cats:[]};
 const S={cfg:{...DEF_CFG},loaded:false,offline:false};COLS.forEach(c=>S[c]=[]);
 let db=null,dl=null,view='panel',filt={};
 const $=s=>document.querySelector(s);

@@ -42,7 +42,7 @@ add_filter( 'body_class', 'mcup_tpl_body_class' );
 /** Las páginas propias del plugin quedan con la plantilla, salvo que el club elija usar la del tema. */
 function mcup_tpl_aplicar() {
 	$modo = get_option( 'mcup_diseno', 'completa' );
-	foreach ( array( 'mcup_page_id', 'mcup_registro_page_id', 'mcup_insc_page_id', 'mcup_intranet_page_id' ) as $opt ) {
+	foreach ( array( 'mcup_page_id', 'mcup_registro_page_id', 'mcup_insc_page_id', 'mcup_pago_page_id', 'mcup_intranet_page_id' ) as $opt ) {
 		$id = (int) get_option( $opt );
 		if ( ! $id || ! get_post( $id ) ) {
 			continue;

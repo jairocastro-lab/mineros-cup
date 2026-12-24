@@ -35,6 +35,7 @@ $mcup_links = array(
 			<?php foreach ( $mcup_links as $k => $l ) : ?>
 				<a href="<?php echo esc_url( $mcup_main . '#mc-' . $k ); ?>"><?php echo esc_html( $l ); ?></a>
 			<?php endforeach; ?>
+			<?php if ( mcup_pago_page_url() ) : ?><a href="<?php echo esc_url( mcup_pago_page_url() ); ?>">Pago</a><?php endif; ?>
 			<?php if ( $mcup_intra ) : ?><a class="mt-sm" href="<?php echo esc_url( $mcup_intra ); ?>">Intranet</a><?php endif; ?>
 		</nav>
 		<div class="mt-acts">

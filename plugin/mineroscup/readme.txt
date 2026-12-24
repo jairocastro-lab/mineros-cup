@@ -1,5 +1,5 @@
 === Mineros Cup ===
-Stable tag: 2.5.1
+Stable tag: 2.6.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -22,6 +22,9 @@ El botón "Inscribe a tu escuela" lleva a /mineroscup/inscripcion/. En 7 pasos l
 Al enviar: se crea la escuela "Inscrita" con número de inscripción (MC-001…), sus equipos y jugadores, y la cuenta del encargado queda Pendiente en Mineros Cup > Accesos (ya asociada a su escuela). Llega un correo al encargado y otro a la organización.
 En la intranet: Escuelas y equipos > Ver ficha para revisar todo y "Confirmar inscripción"; botón "Adultos" de cada equipo para aprobar certificados.
 Abrir o cerrar inscripciones y el texto del plazo: Mineros Cup > Ajustes.
+
+== Pago de inscripción ==
+Al activarse crea /mineroscup/pago/ con [mineros_cup_pago]. En Mineros Cup > Ajustes completa los datos de transferencia del club y, si quieres, un enlace de pago en línea (Mercado Pago, Flow, Webpay u otra). La escuela sube su comprobante con su folio y el correo del encargado; la organización lo revisa en Registro de equipos y registra el monto en la ficha (Pagado).
 
 == Pantalla completa ==
 Las páginas del torneo usan la plantilla "Mineros Cup – pantalla completa" (todo el ancho, barra del torneo arriba). Para volver al diseño del tema: Mineros Cup > Ajustes > Diseño. Aun dentro del tema, el bloque se estira al ancho de la ventana (usa [mineros_cup ancho="tema"] para evitarlo).
@@ -50,11 +53,13 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 - Cada jugador en un solo equipo (se revisa por RUT en todo el torneo).
 - Máximo de jugadores: Sub 9 y Sub 11: 12; Sub 13: 15; Sub 15 y Sub 17: 18.
 - Máximo 3 adultos por equipo, cada uno con certificado de inhabilidades (obligatorio para enviar la inscripción).
-- Cuota: $15.000 por jugador.
+- Cuota: $20.000 por jugador.
 - Inscripciones hasta el 8 de enero (se cierran solas) y cambios de nómina de las escuelas hasta el 12 de enero. Ambas fechas se cambian en Mineros Cup > Ajustes. La organización puede editar después de esas fechas.
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==
+2.6.0: nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.
+2.5.2: la cuota pasa a $20.000 por niño (configuración y presupuesto se actualizan solos si decían $15.000).
 2.5.1: la intranet ocupa siempre toda la ventana aunque el tema u otro plugin agregue estilos o contenido antes; los montos grandes caben en sus tarjetas; el presupuesto y la configuración se ponen al día con 4 días y 792 niños, sin tocar lo que el club ya editó.
 2.5.0: el torneo pasa a 4 días, del jueves 14 al domingo 17 de enero de 2027 (se actualiza la configuración y el aviso de fechas al actualizar).
 2.4.1: la intranet se abre a pantalla completa en cualquier página que tenga [mineros_cup_intranet], también si se armó con Elementor; en el editor de Elementor muestra un aviso en vez de tomar la página; los plugins de caché no la guardan.

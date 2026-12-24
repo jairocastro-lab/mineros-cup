@@ -238,7 +238,7 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 			if ( $id !== $mia ) {
 				return new WP_Error( 'mcup_forbidden', 'Solo puedes editar tu escuela.', array( 'status' => 403 ) );
 			}
-			foreach ( array( 'estado', 'pagado', 'nota', 'folio', 'origen' ) as $k ) {
+			foreach ( array( 'estado', 'pagado', 'nota', 'folio', 'origen', 'pagos' ) as $k ) {
 				if ( $prev && array_key_exists( $k, $prev ) ) {
 					$data[ $k ] = $prev[ $k ];
 				} else {

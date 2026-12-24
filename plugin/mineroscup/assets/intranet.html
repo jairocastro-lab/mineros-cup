@@ -114,6 +114,7 @@ button.p{background:#141414;border-color:#141414;color:#fff}button.y{background:
 .cq-h{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .cq-msgs{display:grid;gap:8px;margin:8px 0}.cq-m{background:#f6f4ef;border-radius:10px;padding:10px 12px;max-width:80ch}.cq-m.org{background:#fff1c7;margin-left:auto}
 .cq-r textarea{min-height:70px}
+nav .brand .brand-logo{display:block;width:96px;height:auto;margin:6px auto 12px}
 </style>
 <style id="mcup-ancho">
 /* MCUP-2.5.1: pantalla completa pase lo que pase con los estilos del sitio */
@@ -128,7 +129,7 @@ nav{scrollbar-width:thin}
 </head>
 <body>
 <div class="app">
-<nav id="nav"><div class="brand">Mineros Summer Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
+<nav id="nav"><div class="brand"><img class="brand-logo" src="__LOGO__" alt="Logo Mineros Summer Cup 2027">Mineros Summer Cup<small>Estadio Federico Schwager · Lota</small></div></nav>
 <main id="main"><p class="mut">Cargando la intranet…</p></main>
 </div>
 <div id="layer"></div>
@@ -629,7 +630,7 @@ const csv=rows=>'﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}
 
 /* ---------- render y eventos ---------- */
 function render(){const n={escuelas:S.escuelas.length,jugadores:S.jugadores.length,fixture:S.partidos.length,tareas:S.tareas.filter(t=>t.estado!=='Hecha').length,consultas:cqPend().length};
-  $('#nav').innerHTML=`<div class="brand">${esc(S.cfg.nombre)}<small>${esc(S.cfg.sede)} · ${S.cfg.dias.map(d=>pd(d).getDate()).join('-')} ene</small></div>`+VIEWS.filter(([k])=>allowed(k)).map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=`<div class="brand"><img class="brand-logo" src="__LOGO__" alt="Logo Mineros Summer Cup 2027">${esc(S.cfg.nombre)}<small>${esc(S.cfg.sede)} · ${S.cfg.dias.map(d=>pd(d).getDate()).join('-')} ene</small></div>`+VIEWS.filter(([k])=>allowed(k)).map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</a>`).join('');
   const sc=scrollY;$('#main').innerHTML=(S.offline?'<div class="banner">Sin conexión con la base de datos: lo que cargues ahora no quedará guardado.</div>':'')+(!roleReady?'<p class="mut">Cargando permisos…</p>':'')+(roleReady&&!isAdm()?`<p class="small mut" style="margin:0 0 10px">Entraste con el rol <b>${esc(ROLE)}</b>.</p>`:'')+(roleReady&&ROLE==='Escuela'&&window.MCUP&&MCUP.plazos&&MCUP.plazos.nominaTxt?(MCUP.plazos.abierta?`<p class="note">Puedes cambiar tu nómina, jugadores y adultos hasta el <b>${esc(MCUP.plazos.nominaTxt)}</b>. Cada adulto debe tener su certificado de inhabilidades.</p>`:`<div class="banner">El plazo para cambiar la nómina terminó el ${esc(MCUP.plazos.nominaTxt)}. Para un cambio, escribe a la organización.</div>`):'')+(allowed(view)?V[view]:V.panel)();scrollTo(0,sc)}
 let cfgDirty=false,pend=false;
 function soft(){const a=document.activeElement;if((view==='config'&&cfgDirty)||(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))){pend=true;return}render()}

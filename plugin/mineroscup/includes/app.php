@@ -35,6 +35,7 @@ function mcup_servir_intranet() {
 	);
 	$html = (string) file_get_contents( MCUP_DIR . 'assets/intranet.html' );
 	$html = str_replace( '__MCUP__', wp_json_encode( $conf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ), $html );
+	$html = str_replace( '__LOGO__', esc_url( MCUP_URL . 'assets/escudo-claro.svg?v=' . MCUP_VERSION ), $html );
 	$html = str_replace( '__SHIM__', esc_url( MCUP_URL . 'assets/intranet-shim.js?v=' . MCUP_VERSION ), $html );
 	$sitio = get_option( 'mcup_page_id' ) ? get_permalink( get_option( 'mcup_page_id' ) ) : home_url( '/' );
 	$bar   = '<div class="mcup-userbar">' . esc_html( $u->display_name ) . ' · <a href="' . esc_url( $sitio ) . '" target="_top">Ver sitio del torneo</a> · <a href="' . esc_url( wp_logout_url( $sitio ) ) . '" target="_top">Salir</a></div>';

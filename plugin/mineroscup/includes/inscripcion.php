@@ -189,7 +189,7 @@ function mcup_insc_config() {
 			'correo'   => get_option( 'mcup_c_correo', '' ),
 			'whatsapp' => get_option( 'mcup_c_whatsapp', '' ),
 		),
-		'escudo'    => MCUP_URL . 'assets/escudo.svg',
+		'escudo'    => MCUP_URL . 'assets/escudo-claro.svg',
 	);
 }
 

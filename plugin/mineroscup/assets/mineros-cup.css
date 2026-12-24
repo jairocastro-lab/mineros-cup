@@ -257,3 +257,27 @@ body.mcup-pagina .mcup-main:has([data-mcup]){background:#fff}
 .mcup-pago .mp-ok h3{color:#1f6b3a}
 .mcup-pago .mc-ghost{background:#fff;border:1.5px solid #141414;color:#141414}
 .mcup-insc .mi-cupo{display:block;margin-top:2px;color:#1f6b3a;font-weight:600}.mcup-insc .mi-cupo.mi-lleno{color:#b3261e}
+
+/* ---------- portada con foto (2.7.1) ---------- */
+.mcup .mc-hero.mc-hero-foto{position:relative;overflow:hidden;background:#07100b;isolation:isolate}
+.mcup .mc-hero-foto .mc-foto{position:absolute;inset:0;z-index:-1;display:block}
+.mcup .mc-hero-foto .mc-foto img{width:100%;height:100%;object-fit:cover;object-position:70% 50%;display:block}
+.mcup .mc-hero-foto .mc-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,8,.92) 0%,rgba(5,12,8,.78) 28%,rgba(5,12,8,.25) 48%,rgba(5,12,8,0) 62%),linear-gradient(0deg,rgba(5,12,8,.55),rgba(5,12,8,0) 30%)}
+.mcup .mc-hero-foto .mc-wrap{grid-template-columns:minmax(0,1fr);min-height:clamp(480px,44vw,760px);align-items:center}
+.mcup .mc-hero-foto .mc-txt{max-width:min(620px,46%);padding-block:clamp(36px,5vw,72px)}
+.mcup .mc-hero-foto .mc-title{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.mcup .mc-hero-foto .mc-where,.mcup .mc-hero-foto .mc-when{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+@media(max-width:900px){
+ .mcup .mc-hero-foto .mc-foto{position:relative;inset:auto;z-index:0;aspect-ratio:1131/831;max-height:70vh}
+ .mcup .mc-hero-foto .mc-foto img{object-position:50% 40%}
+ .mcup .mc-hero-foto .mc-foto::after{background:linear-gradient(0deg,#07100b 0%,rgba(7,16,11,0) 35%)}
+ .mcup .mc-hero-foto .mc-wrap{min-height:0}
+ .mcup .mc-hero-foto .mc-txt{max-width:none;padding-top:8px}
+}
+@container mcup (max-width:900px){
+ .mcup .mc-hero-foto .mc-foto{position:relative;inset:auto;z-index:0;aspect-ratio:1131/831}
+ .mcup .mc-hero-foto .mc-foto::after{background:linear-gradient(0deg,#07100b 0%,rgba(7,16,11,0) 35%)}
+ .mcup .mc-hero-foto .mc-wrap{min-height:0}
+ .mcup .mc-hero-foto .mc-txt{max-width:none;padding-top:8px}
+}
+@media(max-width:820px){.mcup .mt-links{gap:18px}.mcup .mt-links a{flex:none}}

@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.7.0' );
+define( 'MCUP_VERSION', '2.7.1' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -664,6 +664,7 @@ function mcup_shortcode( $atts ) {
 		'ejemplo'   => 'no' !== $atts['ejemplo'],
 		'ancho'     => 'tema' === $atts['ancho'] ? 'tema' : 'completo',
 		'escudo'    => MCUP_URL . 'assets/escudo.svg',
+		'portada'   => array( MCUP_URL . 'assets/portada.jpg?v=' . MCUP_VERSION, MCUP_URL . 'assets/portada-movil.jpg?v=' . MCUP_VERSION ),
 		'registro'  => get_option( 'mcup_registro_url', '' ),
 		'intranet'  => get_option( 'mcup_intranet_page_url', '' ),
 		'inscripcion' => mcup_insc_abiertas() ? get_option( 'mcup_insc_page_url', '' ) : '',

@@ -1,5 +1,5 @@
 === Mineros Summer Cup ===
-Stable tag: 2.7.0
+Stable tag: 2.7.1
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -61,6 +61,7 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==
+2.7.1: portada con foto (niños con el balón minero) y la cuenta regresiva a la izquierda; en celular la foto va arriba y el texto debajo. Menú del celular ya no se encima.
 2.7.0: consultas de los equipos (/mineroscup/consultas/ y sección Consultas de la intranet; aviso en el panel; la respuesta llega por correo); formato con 3er lugar en todas las categorías (64 partidos) y botón "Generar fase final" con horarios fijos del domingo; presupuesto con las cantidades de la planilla de implementos.
 2.6.1: Sub 15 con 6 equipos; Sub 13 a las 14:15 y 15:30 y cancha completa de 16:45 a 21:50 para Sub 15 y Sub 17; presupuesto con 684 niños (se actualiza solo si no se había editado).
 2.6.0: nombre oficial Mineros Summer Cup 2027; nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.

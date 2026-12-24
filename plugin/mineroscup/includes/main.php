@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.6.1' );
+define( 'MCUP_VERSION', '2.7.0' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -17,6 +17,7 @@ require_once MCUP_DIR . 'includes/app.php';
 require_once MCUP_DIR . 'includes/inscripcion.php';
 require_once MCUP_DIR . 'includes/plantilla.php';
 require_once MCUP_DIR . 'includes/pago.php';
+require_once MCUP_DIR . 'includes/consultas.php';
 
 function mcup_activate() {
 	mcup_install_roles();
@@ -28,6 +29,7 @@ function mcup_activate() {
 	mcup_migrar_252();
 	mcup_migrar_260();
 	mcup_migrar_261();
+	mcup_migrar_270();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -299,6 +301,75 @@ function mcup_migrar_261() {
 	update_option( 'mcup_mig_261', current_time( 'mysql' ), false );
 }
 
+/**
+ * 2.7.0 (Jairo, 24-dic): formato de las bases con 3er lugar en todas las categorías (64 partidos):
+ * Sub 9, 11 y 13 en 4 grupos de 3 + semifinales, 3er lugar y final; Sub 15 y 17 en 2 grupos de 3 +
+ * 3er lugar y final. Domingo: finales de Sub 9 y 11 a las 11:00, semifinales de Sub 13 a las 13:00 y
+ * su final a las 15:30; semifinales de Sub 11 el sábado. Sub 13 de 14:15 a 16:30.
+ * Presupuesto con las cantidades de la planilla de implementos (data/anterior-270.json → semilla).
+ */
+function mcup_migrar_270() {
+	if ( get_option( 'mcup_mig_270' ) ) {
+		return;
+	}
+	$nuevo = json_decode( (string) @file_get_contents( MCUP_DIR . 'data/semilla.json' ), true ); // phpcs:ignore
+	$viejo = json_decode( (string) @file_get_contents( MCUP_DIR . 'data/anterior-270.json' ), true ); // phpcs:ignore
+	$hecho = array( 'actualizados' => 0, 'agregados' => 0, 'editados_por_el_club' => array() );
+	if ( is_array( $nuevo ) && is_array( $viejo ) ) {
+		foreach ( (array) ( $nuevo['presupuesto'] ?? array() ) as $id => $n ) {
+			$id  = (string) $id;
+			$cur = mcup_get( 'presupuesto', $id );
+			$v   = $viejo['presupuesto'][ $id ] ?? null;
+			if ( null === $cur ) {
+				if ( null === $v ) {
+					mcup_put( 'presupuesto', $id, $n );
+					$hecho['agregados']++;
+				}
+				continue;
+			}
+			if ( ! is_array( $v ) ) {
+				continue;
+			}
+			$r = mcup_mig_campos( $cur, $v, $n );
+			if ( $r['saltados'] ) {
+				$hecho['editados_por_el_club'][] = $id;
+			} elseif ( $r['cambio'] ) {
+				mcup_put( 'presupuesto', $id, $r['doc'] );
+				$hecho['actualizados']++;
+			}
+		}
+	}
+	$cfg = mcup_get( 'config', 'torneo' );
+	$ff  = array(
+		's9'  => array( 4, '3er lugar 2027-01-17 11:00; Final 2027-01-17 11:00' ),
+		's11' => array( 4, 'Semifinal 2027-01-16; 3er lugar 2027-01-17 11:00; Final 2027-01-17 11:00' ),
+		's13' => array( 4, 'Semifinal 2027-01-17 13:00; 3er lugar 2027-01-17 15:30; Final 2027-01-17 15:30' ),
+		's15' => array( 2, '3er lugar 2027-01-17; Final 2027-01-17' ),
+		's17' => array( 2, '3er lugar 2027-01-17; Final 2027-01-17' ),
+	);
+	if ( is_array( $cfg ) ) {
+		foreach ( (array) ( $cfg['cats'] ?? array() ) as $i => $c ) {
+			$cid = $c['id'] ?? '';
+			if ( ! isset( $ff[ $cid ] ) ) {
+				continue;
+			}
+			if ( 'liga' === ( $c['formato'] ?? 'liga' ) ) {
+				$cfg['cats'][ $i ]['formato']    = 'grupos';
+				$cfg['cats'][ $i ]['grupos']     = $ff[ $cid ][0];
+				$cfg['cats'][ $i ]['clasifican'] = 1;
+			}
+			if ( empty( $c['faseFinal'] ) ) {
+				$cfg['cats'][ $i ]['faseFinal'] = $ff[ $cid ][1];
+			}
+			if ( 's13' === $cid && in_array( $c['ventanas'] ?? '', array( '14:15-16:45', '15:00-17:00' ), true ) ) {
+				$cfg['cats'][ $i ]['ventanas'] = '14:15-16:30';
+			}
+		}
+		mcup_put( 'config', 'torneo', $cfg );
+	}
+	update_option( 'mcup_mig_270', wp_json_encode( $hecho ), false );
+}
+
 function mcup_crear_paginas() {
 	$main = get_page_by_path( 'mineroscup' );
 	if ( ! $main ) {
@@ -312,6 +383,7 @@ function mcup_crear_paginas() {
 	$hijas = array(
 		'inscripcion' => array( 'Inscribe a tu escuela', '[mineros_cup_inscripcion]', 'mcup_insc_page_url', 'mcup_insc_page_id' ),
 		'pago'        => array( 'Pago de inscripción', '[mineros_cup_pago]', 'mcup_pago_page_url', 'mcup_pago_page_id' ),
+		'consultas'   => array( 'Consultas', '[mineros_cup_consulta]', 'mcup_consultas_page_url', 'mcup_consultas_page_id' ),
 		'registro'    => array( 'Acceso a la intranet', '[mineros_cup_registro]', 'mcup_registro_url', 'mcup_registro_page_id' ),
 	);
 	foreach ( $hijas as $slug => $def ) {
@@ -373,6 +445,58 @@ function mcup_maybe_upgrade() {
 /* En 'init' (no en plugins_loaded): crear páginas y enlaces necesita las reglas de enlaces permanentes ya cargadas. */
 add_action( 'init', 'mcup_maybe_upgrade', 20 );
 
+/** "@1° Grupo A" (fase final aún sin equipos) se muestra tal cual. */
+function mcup_relleno( $id ) {
+	return is_string( $id ) && '@' === substr( $id, 0, 1 ) ? substr( $id, 1 ) : 'Por definir';
+}
+
+/** Partidos que juega una categoría según su formato y equipos esperados. */
+function mcup_partidos_plan( $c ) {
+	$n = (int) ( $c['equiposPlan'] ?? 0 );
+	if ( $n < 2 ) {
+		return 0;
+	}
+	if ( 'grupos' !== ( $c['formato'] ?? 'liga' ) || (int) ( $c['grupos'] ?? 1 ) < 2 ) {
+		return (int) ( $n * ( $n - 1 ) / 2 );
+	}
+	$g   = (int) $c['grupos'];
+	$tot = 0;
+	for ( $i = 0; $i < $g; $i++ ) {
+		$m    = (int) floor( $n / $g ) + ( $i < $n % $g ? 1 : 0 );
+		$tot += (int) ( $m * ( $m - 1 ) / 2 );
+	}
+	$cl = $g * max( 1, (int) ( $c['clasifican'] ?? 1 ) );
+	return $tot + ( 4 === $cl ? 4 : ( 2 === $cl ? 2 : 0 ) ); // semis + 3er lugar + final, o 3er lugar + final
+}
+
+function mcup_formato_txt( $c ) {
+	$n = (int) ( $c['equiposPlan'] ?? 0 );
+	if ( 'grupos' !== ( $c['formato'] ?? 'liga' ) || (int) ( $c['grupos'] ?? 1 ) < 2 ) {
+		return $n ? 'Todos contra todos' : '';
+	}
+	$g  = (int) $c['grupos'];
+	$cl = $g * max( 1, (int) ( $c['clasifican'] ?? 1 ) );
+	$t  = $g . ' grupos' . ( $n && 0 === $n % $g ? ' de ' . ( $n / $g ) : '' );
+	return $t . ( 4 === $cl ? ', semifinales, 3er lugar y final' : ( 2 === $cl ? ', 3er lugar y final' : '' ) );
+}
+
+/** "Final y 3er lugar: domingo 17 a las 11:00" a partir de "Horario de la fase final". */
+function mcup_finales_txt( $c ) {
+	if ( ! preg_match_all( '/(Semifinal|3er lugar|Final)\s*:?\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?/i', (string) ( $c['faseFinal'] ?? '' ), $m, PREG_SET_ORDER ) ) {
+		return '';
+	}
+	$out = array();
+	foreach ( $m as $x ) {
+		$k = mcup_fecha_txt( $x[2] ) . ( ! empty( $x[3] ) ? ' a las ' . $x[3] : '' );
+		$out[ $k ][] = 'semifinal' === strtolower( $x[1] ) ? 'semifinales' : strtolower( $x[1] );
+	}
+	$t = array();
+	foreach ( $out as $cuando => $fases ) {
+		$t[] = ucfirst( implode( ' y ', $fases ) ) . ': ' . $cuando;
+	}
+	return implode( ' · ', $t );
+}
+
 /** Datos públicos armados desde la intranet en WordPress (sin datos personales ni presupuesto). */
 function mcup_public_from_db() {
 	$cfg = mcup_get( 'config', 'torneo' );
@@ -404,6 +528,9 @@ function mcup_public_from_db() {
 			'tiempo'  => $min ? '2 × ' . $min . ' min' : '',
 			'balon'   => ! empty( $c['balon'] ) ? 'N° ' . $c['balon'] : '',
 			'horario' => str_replace( array( '-', ', ' ), array( ' a ', ' y ' ), (string) ( $c['ventanas'] ?? '' ) ),
+			'formato' => mcup_formato_txt( $c ),
+			'partidos' => mcup_partidos_plan( $c ),
+			'finales' => mcup_finales_txt( $c ),
 		);
 	}
 	$par = array();
@@ -417,8 +544,9 @@ function mcup_public_from_db() {
 			'fecha'  => $p['fecha'],
 			'hora'   => $p['hora'],
 			'cancha' => $p['cancha'] ?? '',
-			'local'  => $eq[ $p['local'] ?? '' ] ?? 'Por definir',
-			'visita' => $eq[ $p['visita'] ?? '' ] ?? 'Por definir',
+			'local'  => $eq[ $p['local'] ?? '' ] ?? mcup_relleno( $p['local'] ?? '' ),
+			'visita' => $eq[ $p['visita'] ?? '' ] ?? mcup_relleno( $p['visita'] ?? '' ),
+			'fase'   => $p['fase'] ?? '',
 			'gl'     => $fin && isset( $p['gl'] ) && '' !== $p['gl'] ? (int) $p['gl'] : null,
 			'gv'     => $fin && isset( $p['gv'] ) && '' !== $p['gv'] ? (int) $p['gv'] : null,
 		);
@@ -454,6 +582,7 @@ function mcup_public_from_db() {
 			'escuelas' => $activas ? $activas : 12,
 			'ninas'    => (int) ( $cfg['toleranciaNinas'] ?? 0 ),
 			'cuota'    => (int) ( $cfg['cuota'] ?? 0 ),
+			'partidosPlan' => array_sum( array_column( $cats, 'partidos' ) ),
 		),
 		'categorias'  => $cats,
 		'partidos'    => $par,
@@ -600,6 +729,7 @@ function mcup_settings_page() {
 			<li><code>[mineros_cup]</code>: sitio público del torneo.</li>
 			<li><code>[mineros_cup_inscripcion]</code>: inscripción en línea de escuelas (equipos, jugadores, adultos y documentos).</li>
 			<li><code>[mineros_cup_pago]</code>: pago de inscripción (cuota, cómo pagar y envío del comprobante).</li>
+			<li><code>[mineros_cup_consulta]</code>: formulario de consultas de los equipos (se responden en la intranet).</li>
 			<li><code>[mineros_cup_registro]</code>: formulario para pedir acceso a la intranet (organización y staff).</li>
 			<li><code>[mineros_cup_intranet]</code>: entrada a la intranet (pide iniciar sesión).</li>
 		</ul>

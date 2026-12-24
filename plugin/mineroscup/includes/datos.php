@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_COLS', array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'presupuesto', 'tareas', 'premios', 'contactos', 'correos', 'documentos', 'informes' ) );
+define( 'MCUP_COLS', array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'presupuesto', 'tareas', 'premios', 'contactos', 'correos', 'documentos', 'informes', 'consultas' ) );
 
 function mcup_table() {
 	global $wpdb;
@@ -113,10 +113,10 @@ function mcup_mi_escuela( $user_id = 0 ) {
 function mcup_reglas() {
 	return array(
 		'admin'         => array( 'r' => array_merge( MCUP_COLS, array( 'accesos' ) ), 'w' => array_merge( MCUP_COLS, array( 'accesos', 'config' ) ) ),
-		'carga'         => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos' ) ),
-		'inscripciones' => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'documentos' ) ),
+		'carga'         => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'staff', 'avisos', 'tareas', 'premios', 'documentos', 'consultas' ) ),
+		'inscripciones' => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'documentos', 'consultas' ) ),
 		'planillero'    => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios' ), 'w' => array( 'partidos', 'premios' ) ),
-		'escuela'       => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos' ), 'w' => array( 'escuelas', 'equipos', 'jugadores' ) ),
+		'escuela'       => array( 'r' => array( 'escuelas', 'equipos', 'jugadores', 'partidos', 'avisos', 'premios', 'documentos', 'consultas' ), 'w' => array( 'escuelas', 'equipos', 'jugadores', 'consultas' ) ),
 		'visitante'     => array( 'r' => array( 'escuelas', 'equipos', 'partidos', 'avisos', 'premios' ), 'w' => array() ),
 	);
 }
@@ -198,6 +198,11 @@ function mcup_leer( $rol, $col ) {
 					$out[] = mcup_solo( $d, array( 'equipo', 'nombre', 'numero' ) );
 				}
 				break;
+			case 'consultas':
+				if ( $mia && ( $d['escuela'] ?? '' ) === $mia ) {
+					$out[] = $d;
+				}
+				break;
 			case 'documentos':
 				if ( isset( $d['para'] ) && 'Administradores' === $d['para'] ) {
 					break;
@@ -228,6 +233,12 @@ function mcup_preparar_escritura( $rol, $col, $id, $data ) {
 		}
 		$prev['act'] = isset( $data['act'] ) ? $data['act'] : time() * 1000;
 		return $prev;
+	}
+	if ( 'consultas' === $col ) {
+		if ( 'escuela' === $rol && ! mcup_mi_escuela() ) {
+			return new WP_Error( 'mcup_forbidden', 'Tu cuenta aún no está asociada a una escuela.', array( 'status' => 403 ) );
+		}
+		return mcup_consulta_preparar( $rol, $id, $data, $prev );
 	}
 	if ( 'escuela' === $rol ) {
 		$mia = mcup_mi_escuela();
@@ -593,6 +604,7 @@ function mcup_rest_put( WP_REST_Request $req ) {
 	if ( ! in_array( $col, MCUP_COLS, true ) ) {
 		return new WP_Error( 'mcup_bad', 'Colección desconocida.', array( 'status' => 400 ) );
 	}
+	$antes = 'consultas' === $col ? mcup_get( 'consultas', $id ) : null;
 	$data = mcup_preparar_escritura( $rol, $col, $id, $data );
 	if ( is_wp_error( $data ) ) {
 		return $data;
@@ -621,6 +633,9 @@ function mcup_rest_put( WP_REST_Request $req ) {
 		}
 	}
 	mcup_put( $col, $id, $data );
+	if ( 'consultas' === $col ) {
+		mcup_consulta_despues( $antes, $data );
+	}
 	return array( 'ok' => true );
 }
 

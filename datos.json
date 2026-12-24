@@ -12,7 +12,8 @@
     "sede": "Estadio Federico Schwager",
     "ciudad": "Coronel, Región del Biobío",
     "organiza": "Club Deportes Lota Schwager",
-    "escuelas": 12
+    "escuelas": 12,
+    "partidosPlan": 64
   },
   "categorias": [
     {
@@ -23,7 +24,10 @@
       "cancha": "Cuarto de cancha",
       "tiempo": "2 × 20 min",
       "balon": "N° 4",
-      "horario": "09:00 a 10:00 y 11:00 a 12:00"
+      "horario": "09:00 a 10:00 y 11:00 a 12:00",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "3er lugar y final: domingo 17 a las 11:00"
     },
     {
       "id": "s11",
@@ -33,17 +37,23 @@
       "cancha": "Cuarto de cancha",
       "tiempo": "2 × 20 min",
       "balon": "N° 4",
-      "horario": "11:00 a 12:00 y 13:00 a 14:00"
+      "horario": "11:00 a 12:00 y 13:00 a 14:00",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "Semifinales: sábado 16 · 3er lugar y final: domingo 17 a las 11:00"
     },
     {
       "id": "s13",
       "nombre": "Sub 13",
       "nacidos": "2014 o después",
       "sistema": "Fútbol 9",
-      "cancha": "Media cancha",
+      "cancha": "Mitad de cancha",
       "tiempo": "2 × 25 min",
       "balon": "N° 5",
-      "horario": "14:15 a 16:45"
+      "horario": "14:15 a 16:30",
+      "formato": "4 grupos de 3, semifinales, 3er lugar y final",
+      "partidos": 16,
+      "finales": "Semifinales: domingo 17 a las 13:00 · 3er lugar y final: domingo 17 a las 15:30"
     },
     {
       "id": "s15",
@@ -53,7 +63,10 @@
       "cancha": "Cancha completa",
       "tiempo": "2 × 25 min",
       "balon": "N° 5",
-      "horario": "16:45 a 19:15"
+      "horario": "16:45 a 19:15",
+      "formato": "2 grupos de 3, 3er lugar y final",
+      "partidos": 8,
+      "finales": "3er lugar y final: domingo 17"
     },
     {
       "id": "s17",
@@ -63,7 +76,10 @@
       "cancha": "Cancha completa",
       "tiempo": "2 × 30 min",
       "balon": "N° 5",
-      "horario": "19:15 a 21:50"
+      "horario": "19:15 a 21:50",
+      "formato": "2 grupos de 3, 3er lugar y final",
+      "partidos": 8,
+      "finales": "3er lugar y final: domingo 17"
     }
   ],
   "equipos": [],

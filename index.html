@@ -159,7 +159,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band alt" id="categorias"><div class="wrap">
   <h2>Categorías</h2>
-  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>Categoría</th><th>Nacidos en</th><th>Modalidad</th><th>Cancha</th><th>Tiempo</th><th>Balón</th><th>Horario</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="ctable"><thead><tr><th>Categoría</th><th>Nacidos en</th><th>Modalidad</th><th>Cancha</th><th>Tiempo</th><th>Balón</th><th>Formato</th><th>Horario</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section class="band" id="bases"><div class="wrap">
@@ -262,8 +262,8 @@ function rest(){
   $('#where').textContent=`${T.sede}, ${T.ciudad.split(',')[0]} · Torneo de escuelas de fútbol`;
   $('#s-name').textContent=T.sede;$('#s-city').textContent=T.ciudad;$('#org').textContent=T.organiza;
   const u=pd(D.actualizado);$('#upd').textContent=`Información actualizada el ${u.getDate()} de ${MN[u.getMonth()]} de ${u.getFullYear()}.`;
-  $('#facts').innerHTML=[[T.escuelas,'escuelas'],[D.categorias.length,'categorías, de '+D.categorias[0].nombre+' a '+D.categorias[D.categorias.length-1].nombre],[T.dias.length,'días de fútbol'],[(D.partidos||[]).length||'Por definir',(D.partidos||[]).length?'partidos':'cantidad de partidos']].map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('');
-  $('#ctable tbody').innerHTML=D.categorias.map(c=>`<tr><td data-l="Categoría"><strong>${esc(c.nombre)}</strong></td><td data-l="Nacidos en">${esc(c.nacidos)}</td><td data-l="Modalidad">${esc(c.sistema)}</td><td data-l="Cancha">${esc(c.cancha)}</td><td data-l="Tiempo">${esc(c.tiempo)}</td><td data-l="Balón">${esc(c.balon)}</td><td data-l="Horario">${esc(c.horario)}</td></tr>`).join('');
+  $('#facts').innerHTML=[[T.escuelas,'escuelas'],[D.categorias.length,'categorías, de '+D.categorias[0].nombre+' a '+D.categorias[D.categorias.length-1].nombre],[T.dias.length,'días de fútbol'],[(D.partidos||[]).length||T.partidosPlan||'Por definir',(D.partidos||[]).length||T.partidosPlan?'partidos':'cantidad de partidos']].map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('');
+  $('#ctable tbody').innerHTML=D.categorias.map(c=>`<tr><td data-l="Categoría"><strong>${esc(c.nombre)}</strong></td><td data-l="Nacidos en">${esc(c.nacidos)}</td><td data-l="Modalidad">${esc(c.sistema)}</td><td data-l="Cancha">${esc(c.cancha)}</td><td data-l="Tiempo">${esc(c.tiempo)}</td><td data-l="Balón">${esc(c.balon)}</td><td data-l="Formato">${esc(c.formato||'—')}${c.partidos?` <small>(${c.partidos} partidos)</small>`:''}</td><td data-l="Horario">${esc(c.horario)}${c.finales?`<br><small>${esc(c.finales)}</small>`:''}</td></tr>`).join('');
   const av=[...(D.avisos||[])].sort((a,b)=>b.fecha.localeCompare(a.fecha));
   $('#news').innerHTML=av.length?av.map(a=>{const d=pd(a.fecha);return`<article><time datetime="${esc(a.fecha)}">${d.getDate()} de ${MN[d.getMonth()]}</time><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p></article>`}).join(''):'<p>Sin avisos por ahora.</p>';
   const C=D.contacto||{};const cl=[];

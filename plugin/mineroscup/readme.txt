@@ -1,5 +1,5 @@
 === Mineros Summer Cup ===
-Stable tag: 2.6.1
+Stable tag: 2.7.0
 Requires at least: 5.8
 Requires PHP: 7.4
 
@@ -25,6 +25,9 @@ Abrir o cerrar inscripciones y el texto del plazo: Mineros Summer Cup > Ajustes.
 
 == Pago de inscripción ==
 Al activarse crea /mineroscup/pago/ con [mineros_cup_pago]. En Mineros Summer Cup > Ajustes completa los datos de transferencia del club y, si quieres, un enlace de pago en línea (Mercado Pago, Flow, Webpay u otra). La escuela sube su comprobante con su folio y el correo del encargado; la organización lo revisa en Registro de equipos y registra el monto en la ficha (Pagado).
+
+== Consultas ==
+Las escuelas (y cualquiera) escriben en /mineroscup/consultas/ ([mineros_cup_consulta]) eligiendo el tema. La escuela con cuenta también lo hace en la intranet, sección Consultas. La organización ve el aviso en el Panel y responde en Consultas: la respuesta llega por correo a quien consultó y queda en la intranet de la escuela.
 
 == Pantalla completa ==
 Las páginas del torneo usan la plantilla "Mineros Summer Cup – pantalla completa" (todo el ancho, barra del torneo arriba). Para volver al diseño del tema: Mineros Summer Cup > Ajustes > Diseño. Aun dentro del tema, el bloque se estira al ancho de la ventana (usa [mineros_cup ancho="tema"] para evitarlo).
@@ -58,6 +61,7 @@ Avisos públicos: los que van "Para" Todos, Escuelas, Apoderados o una categorí
 Al actualizar a 2.4.0 se aplican una vez estos valores a la configuración del torneo (las fechas del torneo no se tocan).
 
 == Cambios ==
+2.7.0: consultas de los equipos (/mineroscup/consultas/ y sección Consultas de la intranet; aviso en el panel; la respuesta llega por correo); formato con 3er lugar en todas las categorías (64 partidos) y botón "Generar fase final" con horarios fijos del domingo; presupuesto con las cantidades de la planilla de implementos.
 2.6.1: Sub 15 con 6 equipos; Sub 13 a las 14:15 y 15:30 y cancha completa de 16:45 a 21:50 para Sub 15 y Sub 17; presupuesto con 684 niños (se actualiza solo si no se había editado).
 2.6.0: nombre oficial Mineros Summer Cup 2027; nueva página Pago de inscripción (/mineroscup/pago/, [mineros_cup_pago]): cuota y total, datos de transferencia y/o botón de pago en línea que se configuran en Ajustes, y envío del comprobante con folio y correo; queda en Registro de equipos > Comprobante de pago. La inscripción indica el total a pagar.
 2.5.2: la cuota pasa a $20.000 por niño y los kinesiólogos a 1 en la mañana y 1 en la tarde (8 turnos) (configuración y presupuesto se actualizan solos si decían $15.000).

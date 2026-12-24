@@ -205,7 +205,7 @@ function mcup_pago_enviar( WP_REST_Request $req ) {
 	$nom    = (string) ( $esc['nombre'] ?? '' );
 	$cfg    = mcup_get( 'config', 'torneo' );
 	$torneo = is_array( $cfg ) && ! empty( $cfg['nombre'] ) ? $cfg['nombre'] : 'Mineros Summer Cup 2027';
-	wp_mail( $correo, $torneo . ': recibimos tu comprobante de pago (' . $folio . ')', "Hola,\n\nRecibimos el comprobante de pago de " . $nom . ' (' . $folio . '): ' . mcup_plata( $monto ) . ' pagados el ' . $fecha_txt . ".\n\nLa organización lo revisará y verás el pago confirmado en la intranet.\n\nClub Deportes Lota Schwager" );
+	wp_mail( $correo, $torneo . ': recibimos tu comprobante de pago (' . $folio . ')', "Hola,\n\nRecibimos el comprobante de pago de " . $nom . ' (' . $folio . '): ' . mcup_plata( $monto ) . ' pagados el ' . $fecha_txt . ".\n\nLa organización lo revisará y verás el pago confirmado en la intranet.\n\nClub Deportes Lota Schwager", mcup_reply_to() );
 	$admin = array_filter( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ) );
 	wp_mail( array_unique( $admin ), 'Mineros Summer Cup: comprobante de pago ' . $folio . ' – ' . $nom, $nom . ' (' . $folio . ') envió un comprobante por ' . mcup_plata( $monto ) . ' pagado el ' . $fecha_txt . ".\n\nRevísalo en la intranet: Registro de equipos > Comprobante de pago, y registra el monto en la ficha de la escuela (Pagado).\n" . get_option( 'mcup_intranet_page_url', '' ) );
 	return array( 'ok' => true, 'folio' => $folio, 'escuela' => $nom );

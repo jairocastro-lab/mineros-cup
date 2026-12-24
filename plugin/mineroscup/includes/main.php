@@ -5,7 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MCUP_VERSION', '2.7.2' );
+define( 'MCUP_VERSION', '2.7.3' );
+define( 'MCUP_CORREO_TORNEO', 'torneo@lotaschwager.cl' );
 define( 'MCUP_URL', plugin_dir_url( __DIR__ ) );
 define( 'MCUP_DIR', plugin_dir_path( __DIR__ ) );
 define( 'MCUP_DEFAULT_SOURCE', 'https://raw.githubusercontent.com/jairocastro-lab/mineros-cup/main/datos.json' );
@@ -30,6 +31,7 @@ function mcup_activate() {
 	mcup_migrar_260();
 	mcup_migrar_261();
 	mcup_migrar_270();
+	mcup_migrar_272();
 	update_option( 'mcup_db_version', MCUP_VERSION );
 	flush_rewrite_rules();
 }
@@ -299,6 +301,28 @@ function mcup_migrar_261() {
 		}
 	}
 	update_option( 'mcup_mig_261', current_time( 'mysql' ), false );
+}
+
+/** 2.7.3: correo de contacto del torneo torneo@lotaschwager.cl (Jairo, 24-dic). Solo si el club no puso otro. */
+function mcup_migrar_272() {
+	if ( get_option( 'mcup_mig_272' ) ) {
+		return;
+	}
+	if ( '' === trim( (string) get_option( 'mcup_c_correo', '' ) ) ) {
+		update_option( 'mcup_c_correo', MCUP_CORREO_TORNEO );
+	}
+	update_option( 'mcup_mig_272', '1', false );
+}
+
+/** Cabecera Reply-To para que las respuestas de las escuelas lleguen al correo del torneo. */
+function mcup_reply_to() {
+	$c = get_option( 'mcup_c_correo', '' );
+	$c = is_email( $c ) ? $c : get_option( 'admin_email' );
+	return array( 'Reply-To: ' . mcup_torneo_nombre_simple() . ' <' . $c . '>' );
+}
+
+function mcup_torneo_nombre_simple() {
+	return 'Mineros Summer Cup';
 }
 
 /**
@@ -763,7 +787,7 @@ function mcup_settings_page() {
 				<tr><th scope="row"><label for="mcup_c_instagram">Instagram público</label></th>
 				<td><input class="regular-text" id="mcup_c_instagram" name="mcup_c_instagram" placeholder="@usuario" value="<?php echo esc_attr( get_option( 'mcup_c_instagram', '' ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_c_correo">Correo público</label></th>
-				<td><input type="email" class="regular-text" id="mcup_c_correo" name="mcup_c_correo" value="<?php echo esc_attr( get_option( 'mcup_c_correo', '' ) ); ?>"></td></tr>
+				<td><input type="email" class="regular-text" id="mcup_c_correo" name="mcup_c_correo" value="<?php echo esc_attr( get_option( 'mcup_c_correo', '' ) ); ?>"><p class="description">Se muestra en el sitio y recibe los avisos de inscripciones, consultas y comprobantes. Las respuestas de las escuelas también llegan aquí.</p></td></tr>
 				<tr><th scope="row"><label for="mcup_source">datos.json externo (opcional)</label></th>
 				<td><input type="url" class="large-text" id="mcup_source" name="mcup_source" value="<?php echo esc_attr( get_option( 'mcup_source', MCUP_DEFAULT_SOURCE ) ); ?>"></td></tr>
 				<tr><th scope="row"><label for="mcup_cache">Revisar cambios cada (minutos)</label></th>

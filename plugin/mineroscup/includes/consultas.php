@@ -158,7 +158,7 @@ function mcup_consulta_enviar( WP_REST_Request $req ) {
 	);
 	mcup_put( 'consultas', 'cq' . strtolower( wp_generate_password( 10, false ) ), $doc );
 	mcup_consulta_avisar_org( $doc, $mensaje );
-	wp_mail( $correo, mcup_torneo_nombre() . ': recibimos tu consulta ' . $num, "Hola " . $nombre . ",\n\nRecibimos tu consulta " . $num . ' sobre "' . $tema . '": ' . $asunto . ".\nTe responderemos a este correo lo antes posible.\n\nClub Deportes Lota Schwager" );
+	wp_mail( $correo, mcup_torneo_nombre() . ': recibimos tu consulta ' . $num, "Hola " . $nombre . ",\n\nRecibimos tu consulta " . $num . ' sobre "' . $tema . '": ' . $asunto . ".\nTe responderemos a este correo lo antes posible.\n\nClub Deportes Lota Schwager", mcup_reply_to() );
 	return array( 'ok' => true, 'numero' => $num );
 }
 

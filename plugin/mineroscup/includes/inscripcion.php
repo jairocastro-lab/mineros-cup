@@ -642,7 +642,8 @@ function mcup_insc_enviar( WP_REST_Request $req ) {
 	wp_mail(
 		$correo,
 		$torneo . ': recibimos la inscripción de ' . $nom . ' (' . $folio . ')',
-		"Hola " . $t( $c['nombre'] ) . ",\n\nRecibimos la inscripción de " . $nom . " en la " . $torneo . ". Tu número de inscripción es " . $folio . ".\n\n" . implode( "\n", $resumen ) . $pago_txt . "\n\nQué sigue:\n1. La organización revisa los datos y documentos.\n2. Cuando la aprueben te llegará otro correo para crear tu contraseña.\n3. Con ella entras a la intranet" . ( $intra ? ' (' . $intra . ')' : '' ) . " para completar la nómina, subir documentos pendientes y ver el fixture.\n\nSi necesitas corregir algo antes, responde este correo o escribe a la organización.\n\nClub Deportes Lota Schwager"
+		"Hola " . $t( $c['nombre'] ) . ",\n\nRecibimos la inscripción de " . $nom . " en la " . $torneo . ". Tu número de inscripción es " . $folio . ".\n\n" . implode( "\n", $resumen ) . $pago_txt . "\n\nQué sigue:\n1. La organización revisa los datos y documentos.\n2. Cuando la aprueben te llegará otro correo para crear tu contraseña.\n3. Con ella entras a la intranet" . ( $intra ? ' (' . $intra . ')' : '' ) . " para completar la nómina, subir documentos pendientes y ver el fixture.\n\nSi necesitas corregir algo antes, responde este correo o escribe a la organización.\n\nClub Deportes Lota Schwager",
+		mcup_reply_to()
 	);
 	$dest = array_filter( array_unique( array( get_option( 'admin_email' ), get_option( 'mcup_c_correo', '' ) ) ), 'is_email' );
 	wp_mail(
